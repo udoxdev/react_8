@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вхід і захищені сторінки — React, урок 8 | Creator IT Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-black: #0a0a0c; --bg-card: #141519; --bg-card-alt: #1b1d24;
+      --creator-orange: #f59e0b; --creator-orange-deep: #ea580c;
+      --ua-blue: #0057b7; --ua-yellow: #ffd700;
+      --text-white: #fff; --text-muted: #d1d5db; --text-dim: #9ca3af;
+      --accent-green: #10b981; --accent-cyan: #06b6d4; --accent-red: #ef4444; --accent-violet: #a78bfa;
+      --react: #9feaf9;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --fs-body: clamp(14px, 1.15vw, 17px);
+      --fs-card-title: clamp(15px, 1.35vw, 20px);
+      --fs-code: clamp(12px, 1vw, 15px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: #050507; }
+    body {
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text-white); min-height: 100vh;
+      background-color: var(--bg-black);
+      border-top: 14px solid var(--creator-orange); border-left: 14px solid var(--creator-orange);
+      background-image:
+        radial-gradient(circle at 80% 20%, rgba(97,218,251,.07), transparent 45%),
+        radial-gradient(rgba(245,158,11,.14) 1px, transparent 1.5px),
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: auto, 60px 60px, 60px 60px, 60px 60px;
+      background-position: 0 0, 30px 30px, 0 0, 0 0;
+      background-attachment: fixed;
+    }
+    button { font-family: inherit; }
+    a { color: var(--react); }
+
+    /* ---------- TOP BAR ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 10px clamp(14px, 3vw, 40px); background: rgba(10,10,12,.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar .mini-logo { width: 128px; height: auto; flex-shrink: 0; cursor: pointer; }
+    .tb-lesson { font-size: 13px; font-weight: 800; color: var(--text-dim); letter-spacing: .06em; text-transform: uppercase; }
+    .tb-lesson b { color: var(--creator-orange); }
+    .tb-progress { flex: 1; min-width: 120px; height: 8px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .tb-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fbbf24, #f97316); transition: width .5s; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(245,158,11,.35); padding: 6px 13px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; color: #f3f4f6; white-space: nowrap;
+    }
+    .pill.score { border-color: var(--creator-orange); color: #fbbf24; font-family: var(--mono); }
+    .pill.btn { cursor: pointer; }
+    .pill.btn:hover { border-color: var(--creator-orange); }
+    .pill.net { border-color: rgba(16,185,129,.45); color: #6ee7b7; font-size: 12px; }
+    .pill.net i { font-style: normal; }
+    .pill.net.off { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+
+    main { padding: clamp(16px, 3vh, 34px) clamp(14px, 3vw, 40px) 60px; max-width: 1500px; margin: 0 auto; }
+    .screen { animation: slideIn .35s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- TITLE / START ---------- */
+    .title-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(20px, 3vw, 40px); align-items: center; min-height: calc(100vh - 140px); }
+    .eyebrow { color: var(--creator-orange); font-size: clamp(11.5px, 1vw, 14px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 18px 0 14px; }
+    .hero-title { font-size: clamp(34px, 4.4vw, 64px); font-weight: 900; line-height: 1.06; letter-spacing: -.02em; margin-bottom: 16px; }
+    .orange-slash { color: var(--creator-orange); font-weight: 900; margin-right: 6px; display: inline-block; transform: skewX(-6deg); }
+    .highlight-gold { background: linear-gradient(90deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .highlight-react { background: linear-gradient(90deg, #61dafb 0%, #06b6d4 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-subtitle { font-size: clamp(14px, 1.25vw, 19px); color: var(--text-muted); line-height: 1.5; max-width: 640px; margin-bottom: 20px; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+    .title-artwork img { width: 100%; max-width: 440px; display: block; margin: 0 auto; border-radius: 18px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.65)); }
+    .join { background: var(--bg-card); border: 1.5px solid rgba(245,158,11,.35); border-radius: 22px; padding: 20px 22px; max-width: 620px; display: flex; flex-direction: column; gap: 14px; }
+    .join label.lbl { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--creator-orange); }
+    .inp {
+      width: 100%; font: 600 17px Montserrat, sans-serif; color: #fff; background: #0d0f14;
+      border: 1.5px solid rgba(255,255,255,.16); border-radius: 12px; padding: 12px 14px; outline: none;
+    }
+    .inp:focus { border-color: var(--creator-orange); box-shadow: 0 0 0 3px rgba(245,158,11,.18); }
+    .groups { display: flex; flex-wrap: wrap; gap: 8px; }
+    .groups button { font-weight: 800; font-size: 14px; padding: 9px 16px; border-radius: 10px; cursor: pointer; color: #e5e7eb; background: #1b1d24; border: 1.5px solid rgba(255,255,255,.16); }
+    .groups button.on { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .form-msg { color: #fca5a5; font-size: 14px; font-weight: 600; min-height: 1em; }
+
+    /* ---------- BUTTONS ---------- */
+    .nav-btn {
+      background: #1b1d24; color: #fff; border: 1px solid rgba(255,255,255,.16);
+      padding: 11px 18px; border-radius: 11px; font-size: 14.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all .2s; white-space: nowrap; text-decoration: none;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .nav-btn.primary { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .nav-btn.primary:hover:not(:disabled) { background: #fbbf24; }
+    .nav-btn.ghost { background: transparent; }
+    .nav-btn.big { font-size: 16px; padding: 14px 24px; }
+    .linkish { background: none; border: 0; color: var(--text-dim); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ---------- HEADER ---------- */
+    .slide-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .slide-step-tag {
+      display: inline-flex; align-items: center; gap: 8px; background: rgba(245,158,11,.14);
+      border: 1px solid var(--creator-orange); color: var(--creator-orange);
+      font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 12px; border-radius: 8px;
+    }
+    .slide-step-tag.solo { background: rgba(16,185,129,.14); border-color: var(--accent-green); color: #34d399; }
+    .slide-step-tag.together { background: rgba(6,182,212,.12); border-color: var(--accent-cyan); color: #67e8f9; }
+    .slide-step-tag.game { background: rgba(167,139,250,.12); border-color: var(--accent-violet); color: #c4b5fd; }
+    .slide-step-tag.pts { background: rgba(251,191,36,.1); border-color: #fbbf24; color: #fde68a; font-family: var(--mono); letter-spacing: .04em; }
+    .slide-title { font-size: clamp(24px, 2.6vw, 40px); font-weight: 900; line-height: 1.15; }
+
+    /* ---------- LAYOUT ---------- */
+    .body { display: grid; gap: clamp(12px, 1.6vw, 22px); margin-bottom: 18px; }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .stage { background: linear-gradient(145deg, #13151c 0%, #0d0f14 100%); border: 1.5px solid rgba(245,158,11,.28); border-radius: 24px; padding: 18px; }
+    .card { background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px 18px; transition: border-color .25s; min-width: 0; }
+    .card:hover { border-color: rgba(245,158,11,.6); }
+    .card-kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--creator-orange); margin-bottom: 6px; }
+    .card-title { font-size: var(--fs-card-title); font-weight: 800; margin-bottom: 5px; line-height: 1.25; }
+    .card-desc, .txt { font-size: var(--fs-body); color: var(--text-muted); line-height: 1.55; }
+    .txt strong, .card-desc strong { color: #fff; }
+    code { font-family: var(--mono); font-size: .9em; background: rgba(97,218,251,.1); color: #a5f3fc; padding: 1px 6px; border-radius: 6px; }
+    ul.clean { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    ul.clean li { padding-left: 22px; position: relative; font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; }
+    ul.clean li::before { content: '/'; position: absolute; left: 4px; color: var(--creator-orange); font-weight: 900; }
+    ul.clean li strong { color: #fff; }
+    .shot { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); cursor: zoom-in; }
+    .shot-cap { font-size: 12.5px; color: var(--text-dim); font-weight: 600; margin-top: 6px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+    /* ---------- CODE ---------- */
+    .code-win { background: #0b0d12; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; overflow: hidden; min-width: 0; }
+    .code-bar { display: flex; align-items: center; gap: 7px; padding: 8px 12px; background: #15171e; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .code-bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .code-bar i:nth-child(1) { background: #ef4444; } .code-bar i:nth-child(2) { background: #f59e0b; } .code-bar i:nth-child(3) { background: #10b981; }
+    .code-bar span { margin-left: 8px; font-family: var(--mono); font-size: 12px; color: var(--text-dim); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .copy-btn { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); color: var(--text-muted); font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 7px; cursor: pointer; }
+    .copy-btn:hover { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    pre.code { font-family: var(--mono); font-size: var(--fs-code); line-height: 1.6; color: #e5e7eb; padding: 12px 16px; overflow: auto; white-space: pre; }
+    pre.code.term { color: #d1fae5; }
+    .tok-k { color: #f472b6; } .tok-s { color: #a3e635; } .tok-c { color: #6b7280; font-style: italic; }
+    .tok-t { color: #61dafb; } .tok-n { color: #fbbf24; } .tok-f { color: #fdba74; }
+
+    /* ---------- STEPS / HINTS ---------- */
+    .steps { display: flex; flex-direction: column; gap: 9px; counter-reset: st; }
+    .step {
+      display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; cursor: pointer;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px 14px;
+      font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; transition: border-color .2s, opacity .2s;
+    }
+    .step::before {
+      counter-increment: st; content: counter(st); width: 30px; height: 30px; border-radius: 9px;
+      background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.6); color: #34d399;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px;
+    }
+    .step strong { color: #fff; }
+    .step.done { opacity: .55; border-color: rgba(16,185,129,.5); }
+    .step.done::before { content: '✓'; background: var(--accent-green); color: #000; }
+    .hint {
+      border: 1px dashed rgba(245,158,11,.5); border-radius: 12px; padding: 10px 14px; cursor: pointer; position: relative;
+      font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; background: rgba(245,158,11,.05);
+    }
+    .hint .h-label { font-weight: 800; color: var(--creator-orange); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; margin-right: 8px; }
+    .hint .h-body { filter: blur(6px); user-select: none; transition: filter .3s; }
+    .hint.open .h-body { filter: none; user-select: text; }
+    .hint:not(.open)::after { content: 'натисни, щоб відкрити'; position: absolute; right: 14px; top: -9px; background: var(--bg-black); padding: 0 6px; font-size: 11px; color: var(--text-dim); font-weight: 700; }
+    .checkpoint { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.45); border-radius: 14px; padding: 11px 15px; font-size: var(--fs-body); line-height: 1.5; color: #d1fae5; font-weight: 600; }
+    .checkpoint b { color: #34d399; }
+    .speech-box { background: rgba(245,158,11,.1); border-left: 5px solid var(--creator-orange); border-radius: 14px; padding: 12px 16px; }
+    .speech-box .txt strong { color: var(--creator-orange); }
+
+    /* ---------- MAP ---------- */
+    .map-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .lv-card {
+      position: relative; overflow: hidden; text-align: left; color: #fff; cursor: pointer;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 18px 18px 16px;
+      display: flex; flex-direction: column; gap: 8px; transition: transform .2s, border-color .2s;
+    }
+    .lv-card::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: var(--accent-green); }
+    .lv-card.quiz::before { background: var(--accent-violet); }
+    .lv-card:hover:not(.locked) { transform: translateY(-2px); border-color: var(--creator-orange); }
+    .lv-card.locked { opacity: .45; cursor: not-allowed; }
+    .lv-card.here { border-color: var(--creator-orange); box-shadow: 0 0 0 2px rgba(245,158,11,.35); }
+    .lv-num { font-family: var(--mono); font-size: 13px; font-weight: 700; color: #34d399; }
+    .lv-card.quiz .lv-num { color: #c4b5fd; }
+    .lv-title { font-size: var(--fs-card-title); font-weight: 800; line-height: 1.25; }
+    .lv-kind { font-size: 13px; color: var(--text-dim); font-weight: 600; }
+    .lv-state { margin-top: auto; display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 9px; background: rgba(255,255,255,.06); color: var(--text-muted); }
+    .st-pending { background: rgba(251,191,36,.12); color: #fde68a; }
+    .st-ok { background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .st-ret { background: rgba(239,68,68,.15); color: #fca5a5; }
+    .st-go { background: var(--creator-orange); color: #000; }
+    .lv-comment { font-size: 13px; color: #fecaca; line-height: 1.4; }
+
+    /* ---------- TASK ---------- */
+    .task { margin-top: 26px; border: 1.5px solid rgba(245,158,11,.45); border-radius: 24px; padding: clamp(16px, 2vw, 24px); background: linear-gradient(145deg, rgba(245,158,11,.07), rgba(13,15,20,.6)); }
+    .task.quiz { border-color: rgba(167,139,250,.5); background: linear-gradient(145deg, rgba(167,139,250,.07), rgba(13,15,20,.6)); }
+    .task h3 { font-size: clamp(19px, 1.8vw, 26px); font-weight: 900; margin-bottom: 6px; }
+    .task .sub { color: var(--text-muted); font-size: var(--fs-body); line-height: 1.5; margin-bottom: 14px; }
+    .shoot { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .shoot li { list-style: none; padding-left: 26px; position: relative; font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; }
+    .shoot li::before { content: '📸'; position: absolute; left: 0; }
+    .shoot li strong { color: #fff; }
+    .drop {
+      border: 2px dashed rgba(245,158,11,.55); border-radius: 18px; padding: 22px; text-align: center; cursor: pointer;
+      background: rgba(245,158,11,.04); transition: background .2s, border-color .2s;
+    }
+    .drop.over { background: rgba(245,158,11,.14); border-color: #fbbf24; }
+    .drop .big { font-size: 34px; }
+    .drop .t1 { font-weight: 800; font-size: 16px; margin: 6px 0 4px; }
+    .drop .t2 { color: var(--text-dim); font-size: 13.5px; line-height: 1.5; }
+    .kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); border-bottom-width: 3px; background: #1f2128; color: #fff; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .thumb { position: relative; width: 150px; height: 104px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.18); background: #000; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .thumb button { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 8px; border: 0; background: rgba(0,0,0,.75); color: #fff; cursor: pointer; font-weight: 900; }
+    .thumb .tm { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.7); font-size: 11px; padding: 3px 7px; color: #d1d5db; font-weight: 600; }
+    textarea.inp { font-size: 15px; resize: vertical; min-height: 64px; margin-top: 14px; }
+    .task-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    .status-box { border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; font-size: var(--fs-body); line-height: 1.5; font-weight: 600; }
+    .status-box.pending { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.5); color: #fde68a; }
+    .status-box.ok { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.5); color: #d1fae5; }
+    .status-box.ret { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.55); color: #fecaca; }
+    .status-box b { color: #fff; }
+
+    /* quiz */
+    .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .quiz-q { background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; position: relative; }
+    .qq-n { position: absolute; right: 14px; top: 10px; font-family: var(--mono); font-weight: 900; color: rgba(167,139,250,.5); font-size: 20px; }
+    .qq-t { font-size: var(--fs-card-title); font-weight: 800; line-height: 1.35; padding-right: 26px; }
+    .qq-opts { display: flex; flex-direction: column; gap: 7px; }
+    .qq-opts button { text-align: left; font-size: var(--fs-body); font-weight: 600; color: var(--text-muted); background: #1b1d24; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 9px 12px; cursor: pointer; transition: all .2s; line-height: 1.4; }
+    .qq-opts button:hover { border-color: var(--accent-violet); color: #fff; }
+    .qq-opts button.ok { background: rgba(16,185,129,.2); border-color: var(--accent-green); color: #d1fae5; }
+    .qq-opts button.bad { background: rgba(239,68,68,.16); border-color: var(--accent-red); color: #fecaca; text-decoration: line-through; }
+    .qq-ex { display: none; font-size: 14px; color: #c4b5fd; line-height: 1.45; }
+    .quiz-q.done .qq-ex { display: block; }
+    .quiz-q.done { border-color: rgba(167,139,250,.5); }
+    .quiz-score { font-family: var(--mono); font-size: 14px; color: #c4b5fd; background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.5); padding: 3px 12px; border-radius: 10px; margin-left: 10px; vertical-align: middle; }
+
+    .bottom-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+
+    /* final */
+    .big-score { font-size: clamp(56px, 7vw, 96px); font-weight: 900; line-height: 1; font-family: var(--mono); }
+    .res-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: var(--fs-body); color: var(--text-muted); }
+    .res-row b { color: #fff; font-family: var(--mono); }
+
+    /* overlays */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.88); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: #1b1d24; border: 1px solid var(--creator-orange); color: #fff; padding: 11px 20px; border-radius: 12px; font-size: 14.5px; font-weight: 700; opacity: 0; transition: all .25s; z-index: 90; pointer-events: none; max-width: 92vw; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(0,0,0,.25); border-top-color: #000; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      body { border-top-width: 8px; border-left-width: 8px; }
+      .title-grid, .cols-2, .cols-3, .map-grid { grid-template-columns: 1fr; }
+      .title-grid { min-height: 0; }
+      .title-artwork { order: -1; }
+      .title-artwork img { max-width: 300px; }
+      .tb-lesson, .tb-progress { display: none; }
+      .topbar { position: static; gap: 8px; padding: 8px 12px; }
+      .topbar .mini-logo { width: 96px; }
+      .pill { font-size: 12px; padding: 5px 10px; }
+      .pill.net { padding: 5px 8px; }
+      .pill.net span { display: none; }
+    }
+    /* ---------- завантаження, таблиці, код у підказках ---------- */
+    .dl { display: flex; align-items: center; gap: 16px; text-decoration: none; color: #fff; background: linear-gradient(135deg, rgba(245,158,11,.18), rgba(245,158,11,.04)); border: 1.5px solid var(--creator-orange); border-radius: 18px; padding: 16px 20px; transition: transform .2s, background .2s; }
+    .dl:hover { transform: translateY(-2px); background: linear-gradient(135deg, rgba(245,158,11,.28), rgba(245,158,11,.08)); }
+    .dl .ic { width: 52px; height: 52px; flex: none; border-radius: 14px; background: var(--creator-orange); color: #000; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; }
+    .dl .t { display: block; font-weight: 800; font-size: var(--fs-card-title); }
+    .dl .d { display: block; color: var(--text-dim); font-size: 13.5px; margin-top: 3px; line-height: 1.45; }
+    .tbl { overflow-x: auto; }
+    .tbl table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .tbl td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,.06); color: var(--text-muted); vertical-align: top; line-height: 1.45; }
+    .tbl tr:last-child td { border-bottom: 0; }
+    .hint .h-body.block { display: block; margin-top: 8px; }
+    .hint .h-body.block .code-win { margin-top: 8px; }
+    .sub-title { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: .02em; margin-top: 4px; }
+    .card .code-win { margin-top: 10px; }
+
+    /* ---------- React 8: проста теорія ---------- */
+    .big-idea { font-size: clamp(20px, 2.1vw, 32px); font-weight: 800; line-height: 1.3; padding: 18px 24px; border-radius: 20px; margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(245,158,11,.16), rgba(245,158,11,.03)); border: 1.5px solid var(--creator-orange); }
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+    .flow-step { position: relative; background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 5px; }
+    .flow-step .em { font-size: 34px; line-height: 1.1; }
+    .flow-step .n { font-family: var(--mono); color: var(--creator-orange); font-weight: 800; font-size: 12px; letter-spacing: .08em; }
+    .flow-step .t { font-weight: 800; font-size: var(--fs-card-title); }
+    .flow-step .d { color: var(--text-muted); font-size: var(--fs-body); line-height: 1.45; }
+    .flow-step:not(:last-child)::after { content: '→'; position: absolute; right: -15px; top: 50%; transform: translateY(-50%); color: var(--creator-orange); font-weight: 900; font-size: 22px; z-index: 1; }
+    .hint.sol { border-color: rgba(16,185,129,.55); background: rgba(16,185,129,.05); }
+    .hint.sol .h-label { color: #34d399; }
+    .join .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .join .two > div { display: flex; flex-direction: column; gap: 8px; }
+
+    /* ---------- режим фокусу ---------- */
+    .focus { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      background: radial-gradient(circle at 50% 42%, rgba(245,158,11,.20), rgba(5,5,7,.97) 62%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    body.focus-lock .focus { display: flex; }
+    body.focus-lock { overflow: hidden; }
+    body.focus-lock #app, body.focus-lock .topbar { filter: blur(12px); pointer-events: none; user-select: none; }
+    .focus-in { max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .focus .eye { font-size: clamp(72px, 10vw, 130px); animation: look 3.2s ease-in-out infinite; }
+    @keyframes look { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-12px); } 60% { transform: translateX(12px); } }
+    .focus h2 { font-size: clamp(30px, 4.2vw, 60px); font-weight: 900; line-height: 1.1; }
+    .focus-topic { font-size: clamp(16px, 1.6vw, 22px); color: var(--text-muted); font-weight: 600; background: rgba(255,255,255,.05); border: 1px solid rgba(245,158,11,.5); border-radius: 999px; padding: 10px 22px; }
+    .focus-topic b { color: #fbbf24; }
+    .focus-msg { font-size: clamp(16px, 1.5vw, 21px); color: #fde68a; font-weight: 700; }
+    .focus-small { color: var(--text-dim); font-size: 14px; font-weight: 600; }
+
+    /* ---------- режим викладача: усі завдання ---------- */
+    .t-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .t-nav { position: sticky; top: 74px; display: flex; flex-direction: column; gap: 6px; }
+    .t-nav .t-h { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--creator-orange); margin: 4px 0 4px 4px; }
+    .t-nav button { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; text-align: left; color: var(--text-muted); background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 9px 10px; cursor: pointer; font: 700 13.5px Montserrat, sans-serif; line-height: 1.3; }
+    .t-nav button:hover { border-color: rgba(245,158,11,.6); color: #fff; }
+    .t-nav button.on { background: rgba(245,158,11,.14); border-color: var(--creator-orange); color: #fff; }
+    .t-nav .ic { font-size: 17px; text-align: center; }
+    .t-nav .cnt { font-family: var(--mono); font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: rgba(16,185,129,.18); color: #6ee7b7; }
+    .t-nav .cnt.q { background: rgba(251,191,36,.18); color: #fde68a; }
+    .t-nav .t-foot { font-size: 12.5px; color: var(--text-dim); font-weight: 600; margin: 8px 4px 0; line-height: 1.5; }
+    .t-focus { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 16px; margin-bottom: 18px;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); }
+    .t-focus.on { border-color: var(--creator-orange); background: rgba(245,158,11,.1); box-shadow: 0 0 0 3px rgba(245,158,11,.18); }
+    .t-focus .st { font-weight: 800; font-size: 14.5px; }
+    .t-focus .sub2 { color: var(--text-dim); font-size: 13px; font-weight: 600; }
+    .t-away { color: #fca5a5; }
+    .t-quiz .quiz-q .qq-ex { display: block; }
+    body.t-hide .t-quiz .quiz-q .qq-ex { display: none; }
+    body.t-hide .t-quiz .qq-opts button.ok { background: #1b1d24; border-color: rgba(255,255,255,.14); color: var(--text-muted); }
+    .t-quiz .qq-opts button { cursor: default; }
+    .t-keys { color: var(--text-dim); font-size: 12.5px; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .flow { grid-template-columns: 1fr 1fr; }
+      .flow-step::after { display: none; }
+      .join .two { grid-template-columns: 1fr; }
+      .t-layout { grid-template-columns: 1fr; }
+      .t-nav { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar" style="display:none">
+    <div class="logo-slot" data-go="map" title="Карта уроку"></div>
+    <div class="tb-lesson">React · <b>Урок 8</b></div>
+    <div class="tb-progress" title="Пройдені рівні"><i id="tb-bar"></i></div>
+    <span class="pill score" id="tb-score" title="Бали за урок">⭐ 0 / 100</span>
+    <span class="pill btn" id="tb-who" title="Змінити ім’я">👤 —</span>
+    <span class="pill net" id="tb-net"><i>🟢</i><span>Адмін бачить прогрес</span></span>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="focus" id="focus" aria-live="polite">
+    <div class="focus-in">
+      <div class="eye">👀</div>
+      <h2>Дивись на екран викладача</h2>
+      <div class="focus-topic" id="focus-topic">Викладач пояснює тему</div>
+      <div class="focus-msg" id="focus-msg" hidden></div>
+      <p class="focus-small">Зараз слухаємо. Сторінка відкриється сама, щойно викладач завершить пояснення.</p>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img alt="Фото в повному розмірі"></div>
+  <div class="toast" id="toast"></div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+
+  <!-- ===================== ВМІСТ РІВНІВ ===================== -->
+
+  <template id="lvl-l1">
+    <div class="body cols-3"><div class="card"><div class="card-kicker">Що робимо сьогодні</div><div class="txt">Вхід за паролем і <strong>сторінки лише для своїх</strong>. Не увійшов — профіль і секретна сторінка закриті.</div></div><div class="card"><div class="card-kicker">Що вже є</div><div class="txt">Сервер і форма реєстрації з уроку 7. Ми додаємо <strong>вхід</strong>, <strong>токен</strong> і <strong>захист сторінок</strong>.</div></div><div class="card"><div class="card-kicker">Підготуйте</div><ul class="clean"><li><strong>Node.js 22.22+</strong> (<code>node -v</code>)</li><li><strong>VS Code</strong></li><li>Каркас <code>react8-starter.zip</code> — кнопка нижче</li></ul></div></div>
+    <div class="body " style="grid-template-columns:1fr 1fr"><div class="stack"><a class="dl" href="/files/react8-starter.zip" download><span class="ic">⬇</span><span><span class="t">Завантажити react8-starter.zip</span><span class="d">Сервер (Express + Swagger) і клієнт (React + Router) з місцями ✏️</span></span></a><div class="steps"><div class="step"><div>Розпакуйте архів і відкрийте папку <code>react8-starter</code> у VS Code.</div></div><div class="step"><div>Термінал 1: запустіть <strong>сервер</strong> — команди праворуч.</div></div><div class="step"><div>Термінал 2 (кнопка <strong>+</strong> у терміналі): запустіть <strong>React</strong>.</div></div><div class="step"><div>Відкрийте <code>localhost:5173</code> і <code>localhost:3001/api/docs</code> (Swagger).</div></div></div><img class="shot" src="/img/home.jpg" alt="Головна сторінка каркаса"></div><div class="stack"><div class="code-win" data-file="Термінал 1 — сервер" data-term="1"><pre class="code term">cd server
+npm install
+npm run dev</pre></div><div class="code-win" data-file="Термінал 2 — React" data-term="1"><pre class="code term">cd client
+npm install
+npm run dev</pre></div><div class="code-win" data-file="Що в каркасі"><pre class="code">react8-starter/
+├─ server/                ← Express, порт 3001
+│  ├─ index.js            ✅ маршрути
+│  ├─ register.js         ✅ реєстрація (урок 7)
+│  ├─ login.js            ✏️ Практика 1
+│  ├─ auth.js             ✏️ Практика 2
+│  └─ data/users.json     ✅ «база» користувачів
+└─ client/                ← React, порт 5173
+   └─ src/
+      ├─ api.js           ✅ запити до сервера
+      ├─ auth/
+      │  ├─ AuthContext.jsx    ✏️ Практика 3
+      │  └─ ProtectedRoute.jsx ✏️ Практика 4
+      └─ pages/
+         ├─ Login.jsx     ✏️ Практика 3
+         └─ Profile.jsx   ✏️ Практика 4</pre></div><div class="hint"><span class="h-label">💡 Демо-користувач</span><span class="h-body"><code>olena@creator.ua</code> / <code>Creator123</code> — уже є в <code>users.json</code>.</span></div><div class="hint"><span class="h-label">💡 npm install з помилкою</span><span class="h-body">Перевірте <code>node -v</code> (потрібно 22.22+). <code>ENOENT package.json</code> — ви не в тій папці: <code>cd server</code> або <code>cd client</code>.</span></div></div></div>
+    <ul class="shoot" data-shoot><li>Скрін браузера: сайт на <strong>localhost:5173</strong> і Swagger на <strong>localhost:3001/api/docs</strong>.</li></ul>
+  </template>
+  <template id="lvl-l2">
+    <div class="big-idea">Вхід — це обмін: <span class="highlight-gold">пароль → токен</span>. Далі показуємо токен, а не пароль.</div>
+    <div class="flow"><div class="flow-step"><div class="em">🔐</div><div class="n">КРОК 1</div><div class="t">Вхід</div><div class="d">email і пароль → <code>POST /api/login</code></div></div><div class="flow-step"><div class="em">🎟</div><div class="n">КРОК 2</div><div class="t">Токен</div><div class="d">пароль вірний — сервер видає токен</div></div><div class="flow-step"><div class="em">💾</div><div class="n">КРОК 3</div><div class="t">Зберігаємо</div><div class="d">клієнт кладе токен у <code>localStorage</code></div></div><div class="flow-step"><div class="em">🛡</div><div class="n">КРОК 4</div><div class="t">Показуємо</div><div class="d">кожен запит: <code>Authorization: Bearer …</code></div></div></div>
+    <div class="body cols-3"><div class="card"><div class="card-kicker">Токен — як браслет на фестивалі</div><div class="txt">Показав квиток один раз — отримав браслет. Далі охорона дивиться лише на браслет.</div><div class="code-win" data-file="Токен JWT"><pre class="code">eyJhb… . eyJpZ… . OAW7E…
+заголовок  дані   підпис</pre></div></div><div class="card"><div class="card-kicker">Підпис — не підробити</div><ul class="clean"><li>Всередині: <strong>id</strong> і <strong>термін дії</strong></li><li>Підписаний <strong>секретним ключем</strong> сервера</li><li>Змінив хоч літеру — підпис не зійдеться</li></ul></div><div class="card"><div class="card-kicker">Два правила безпеки</div><ul class="clean"><li>Пароль зберігаємо лише як <strong>хеш</strong> (bcrypt)</li><li><strong>Ніколи</strong> не віддаємо <code>passwordHash</code> клієнту</li><li>Немає токена або він поганий → <strong>401</strong></li></ul></div></div>
+  </template>
+  <template id="lvl-l3">
+    <div class="body cols-3"><div class="card"><div class="card-kicker">Задача</div><div class="txt"><code>POST /api/login</code>: прийняти email і пароль, перевірити — і видати <strong>токен</strong>.</div></div><div class="card"><div class="card-kicker">bcrypt.compare</div><div class="txt">Порівнює пароль з хешем. Повертає <code>true</code> або <code>false</code>. Сам пароль ніде не зберігається.</div></div><div class="card"><div class="card-kicker">jwt.sign</div><div class="txt">Створює токен: <code>jwt.sign({ id }, SECRET, { expiresIn: '1h' })</code> — діє 1 годину.</div></div></div>
+    <div class="body " style="grid-template-columns:1fr 1.1fr"><div class="stack"><div class="steps"><div class="step"><div>Відкрийте <code>server/login.js</code> — там три кроки ✏️.</div></div><div class="step"><div>Знайдіть користувача: <code>readUsers().find(...)</code>.</div></div><div class="step"><div>Перевірте пароль через <code>bcrypt.compare</code>. Не підходить → <strong>401</strong>.</div></div><div class="step"><div>Створіть токен і поверніть <code>{ token, user: publicUser(user) }</code>.</div></div><div class="step"><div>Swagger → <code>POST /api/login</code> → <strong>Try it out</strong> → <strong>Execute</strong>.</div></div></div><div class="checkpoint"><b>✅ Перевірка:</b> відповідь <strong>200</strong> з <code>token</code>, а з неправильним паролем — <strong>401</strong>.</div><img class="shot" src="/img/swagger-login.jpg" alt="Swagger: відповідь 200 з токеном"></div><div class="stack"><div class="code-win" data-file="server/login.js — каркас"><pre class="code">// ✏️ ПРАКТИКА 1. POST /api/login — вхід: перевірити пароль і видати токен.
+import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
+import { readUsers, publicUser } from './users.js'
+import { SECRET } from './secret.js'
+
+export async function login(req, res) {
+  const email = String(req.body?.email ?? '').trim().toLowerCase()
+  const password = String(req.body?.password ?? '')
+
+  // ✏️ 1. знайдіть користувача за email у readUsers()
+  // ✏️ 2. порівняйте пароль: await bcrypt.compare(password, user.passwordHash)
+  //       немає користувача або пароль не той → 401 { error: 'Невірний email або пароль' }
+  // ✏️ 3. створіть токен: jwt.sign({ id: user.id }, SECRET, { expiresIn: '1h' })
+  //       і поверніть { token, user: publicUser(user) }
+
+  res.status(501).json({ error: '✏️ Практика 1: допишіть server/login.js' })
+}</pre></div><div class="hint"><span class="h-label">💡 Чому одна відповідь для «немає email» і «не той пароль»?</span><span class="h-body">Щоб зловмисник не міг дізнатися, які email зареєстровані.</span></div><div class="hint"><span class="h-label">💡 Сервер не бачить змін</span><span class="h-body"><code>npm run dev</code> перезапускає сервер сам. Якщо запускали <code>npm start</code> — зупиніть (<code>Ctrl+C</code>) і запустіть ще раз.</span></div><div class="hint sol"><span class="h-label">✅ Готовий код login.js</span><div class="h-body block"><div class="code-win" data-file="server/login.js"><pre class="code">// ✏️ ПРАКТИКА 1. POST /api/login — вхід: перевірити пароль і видати токен.
+import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
+import { readUsers, publicUser } from './users.js'
+import { SECRET } from './secret.js'
+
+export async function login(req, res) {
+  const email = String(req.body?.email ?? '').trim().toLowerCase()
+  const password = String(req.body?.password ?? '')
+
+  // 1. шукаємо користувача за email
+  const user = readUsers().find((u) =&gt; u.email === email)
+
+  // 2. порівнюємо пароль з хешем (bcrypt сам «перехешує» і порівняє)
+  const ok = user &amp;&amp; (await bcrypt.compare(password, user.passwordHash))
+  if (!ok) {
+    // однакова відповідь для «немає email» і «не той пароль» — так безпечніше
+    return res.status(401).json({ error: 'Невірний email або пароль' })
+  }
+
+  // 3. видаємо токен: всередині лише id, діє 1 годину
+  const token = jwt.sign({ id: user.id }, SECRET, { expiresIn: '1h' })
+  res.json({ token, user: publicUser(user) })
+}</pre></div></div></div></div></div>
+    <ul class="shoot" data-shoot><li>Скрін Swagger: <code>POST /api/login</code> з відповіддю <strong>200</strong> і токеном.</li><li>Скрін відповіді <strong>401</strong> з неправильним паролем.</li></ul>
+  </template>
+  <template id="lvl-l4">
+    <div class="body cols-3"><div class="card"><div class="card-kicker">Охоронець (middleware)</div><div class="txt">Функція <strong>між</strong> запитом і обробником. Є дійсний токен — <code>next()</code> пускає далі. Немає — <strong>401</strong>.</div></div><div class="card"><div class="card-kicker">Заголовок Bearer</div><div class="txt">Клієнт надсилає:</div><div class="code-win" data-file="Заголовок"><pre class="code">Authorization: Bearer eyJhbGci…</pre></div><div class="txt"><code>slice(7)</code> відрізає <code>"Bearer "</code>.</div></div><div class="card"><div class="card-kicker">GET /api/me</div><div class="txt">«Хто я?» Охоронець уже поклав <code>req.userId</code> — знаходимо користувача і віддаємо <strong>без</strong> <code>passwordHash</code>.</div></div></div>
+    <div class="flow"><div class="flow-step"><div class="em">📨</div><div class="n">КРОК 1</div><div class="t">Запит</div><div class="d"><code>GET /api/me</code> з токеном</div></div><div class="flow-step"><div class="em">🛡</div><div class="n">КРОК 2</div><div class="t">auth</div><div class="d"><code>jwt.verify</code> перевіряє підпис і термін</div></div><div class="flow-step"><div class="em">👤</div><div class="n">КРОК 3</div><div class="t">me</div><div class="d">шукає користувача за <code>req.userId</code></div></div><div class="flow-step"><div class="em">✅</div><div class="n">КРОК 4</div><div class="t">Відповідь</div><div class="d">200 і дані. Без токена — 401</div></div></div>
+    <div class="body " style="grid-template-columns:1fr 1.1fr"><div class="stack"><div class="steps"><div class="step"><div>Відкрийте <code>server/auth.js</code> і допишіть <code>auth</code> (кроки 1–3).</div></div><div class="step"><div>Допишіть <code>me</code> (крок 4). Маршрут уже підключено: <code>app.get('/api/me', auth, me)</code>.</div></div><div class="step"><div>Swagger → <code>GET /api/me</code> → Execute: має бути <strong>401</strong>.</div></div><div class="step"><div>Увійдіть через <code>POST /api/login</code>, скопіюйте <code>token</code>.</div></div><div class="step"><div>Натисніть <strong>Authorize 🔒</strong> угорі, вставте токен → Execute ще раз: <strong>200</strong>.</div></div></div><div class="checkpoint"><b>✅ Перевірка:</b> без токена — <strong>401</strong>, з токеном — <strong>200</strong> і ваші дані без <code>passwordHash</code>.</div><img class="shot" src="/img/swagger-me-401.jpg" alt="Swagger: 401 без токена"></div><div class="stack"><div class="code-win" data-file="server/auth.js — каркас"><pre class="code">// ✏️ ПРАКТИКА 2. «Охоронець» auth і захищений GET /api/me.
+import jwt from 'jsonwebtoken'
+import { readUsers, publicUser } from './users.js'
+import { SECRET } from './secret.js'
+
+// Охоронець (middleware): пропускає далі лише з дійсним токеном
+export function auth(req, res, next) {
+  // ✏️ 1. візьміть заголовок req.headers.authorization — "Bearer eyJhbGciOi..."
+  // ✏️ 2. немає "Bearer " → 401 { error: 'Потрібно увійти' }
+  // ✏️ 3. jwt.verify(token, SECRET) у try/catch:
+  //       успіх → req.userId = data.id і next()
+  //       помилка → 401 { error: 'Токен недійсний або прострочений' }
+
+  res.status(501).json({ error: '✏️ Практика 2: допишіть auth у server/auth.js' })
+}
+
+// GET /api/me — хто я? Працює лише після охоронця
+export function me(req, res) {
+  // ✏️ 4. знайдіть користувача з id === req.userId і поверніть publicUser(user)
+
+  res.status(501).json({ error: '✏️ Практика 2: допишіть me у server/auth.js' })
+}</pre></div><div class="hint"><span class="h-label">💡 Завжди 401, навіть з токеном</span><span class="h-body">Перевірте пробіл: <code>'Bearer '</code> з пробілом у кінці. І чи той самий <code>SECRET</code> у <code>login.js</code> та <code>auth.js</code> (обидва імпортують з <code>secret.js</code>).</span></div><div class="hint"><span class="h-label">💡 Що всередині токена?</span><span class="h-body">Вставте токен на <code>jwt.io</code>: побачите <code>id</code>, <code>iat</code> (коли видано) і <code>exp</code> (коли згасне). Пароля там немає.</span></div><div class="hint sol"><span class="h-label">✅ Готовий код auth.js</span><div class="h-body block"><div class="code-win" data-file="server/auth.js"><pre class="code">// ✏️ ПРАКТИКА 2. «Охоронець» auth і захищений GET /api/me.
+import jwt from 'jsonwebtoken'
+import { readUsers, publicUser } from './users.js'
+import { SECRET } from './secret.js'
+
+// Охоронець (middleware): пропускає далі лише з дійсним токеном
+export function auth(req, res, next) {
+  const header = req.headers.authorization || '' // "Bearer eyJhbGciOi..."
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null
+  if (!token) return res.status(401).json({ error: 'Потрібно увійти' })
+
+  try {
+    const data = jwt.verify(token, SECRET) // { id, iat, exp } або помилка
+    req.userId = data.id
+    next() // ✅ пропускаємо до обробника
+  } catch {
+    res.status(401).json({ error: 'Токен недійсний або прострочений' })
+  }
+}
+
+// GET /api/me — хто я? Працює лише після охоронця
+export function me(req, res) {
+  const user = readUsers().find((u) =&gt; u.id === req.userId)
+  if (!user) return res.status(401).json({ error: 'Користувача не знайдено' })
+  res.json(publicUser(user)) // без passwordHash!
+}</pre></div></div></div></div></div>
+    <ul class="shoot" data-shoot><li>Скрін Swagger: <code>GET /api/me</code> з відповіддю <strong>401</strong> без токена.</li><li>Скрін <code>GET /api/me</code> з відповіддю <strong>200</strong> після Authorize.</li></ul>
+  </template>
+  <template id="lvl-l5">
+    <div class="big-idea">React памʼятає, <span class="highlight-react">хто увійшов</span>, і не пускає чужих на закриті сторінки.</div>
+    <div class="flow"><div class="flow-step"><div class="em">📝</div><div class="n">КРОК 1</div><div class="t">Форма</div><div class="d">кнопка «Увійти» викликає <code>login()</code></div></div><div class="flow-step"><div class="em">🧠</div><div class="n">КРОК 2</div><div class="t">AuthContext</div><div class="d">кладе токен у <code>localStorage</code>, а <code>user</code> — у стан</div></div><div class="flow-step"><div class="em">🔄</div><div class="n">КРОК 3</div><div class="t">F5</div><div class="d">токен з <code>localStorage</code> → <code>/api/me</code> → знову знаємо <code>user</code></div></div><div class="flow-step"><div class="em">🚪</div><div class="n">КРОК 4</div><div class="t">ProtectedRoute</div><div class="d">є <code>user</code> — сторінка. Немає — <code>/login</code></div></div></div>
+    <div class="body cols-3"><div class="card"><div class="card-kicker">AuthContext — один на всіх</div><div class="txt">Будь-який компонент:</div><div class="code-win" data-file="Будь-який компонент"><pre class="code">const { user, login, logout } = useAuth()</pre></div></div><div class="card"><div class="card-kicker">Токен у кожному запиті</div><div class="txt">Помічник <code>request</code> з <code>api.js</code> сам додає заголовок:</div><div class="code-win" data-file="api.js"><pre class="code">if (token) headers.Authorization = `Bearer ${token}`</pre></div></div><div class="card"><div class="card-kicker">ProtectedRoute — охоронець сторінки</div><div class="code-win" data-file="App.jsx"><pre class="code">&lt;Route path="/profile" element={
+  &lt;ProtectedRoute&gt;&lt;Profile /&gt;&lt;/ProtectedRoute&gt;
+} /&gt;</pre></div></div></div>
+    <div class="body "><div class="hint"><span class="h-label">💡 А localStorage — це безпечно?</span><span class="h-body">Його може прочитати будь-який JavaScript на сторінці. Для навчання — нормально. У великих проєктах токен часто зберігають у <strong>httpOnly cookie</strong>, до якої JavaScript доступу не має.</span></div></div>
+  </template>
+  <template id="lvl-l6">
+    <div class="body cols-3"><div class="card"><div class="card-kicker">Задача</div><div class="txt">Форма входу: email і пароль → <code>login()</code> → перейти на <code>/profile</code>. Помилка сервера — показати під полями.</div></div><div class="card"><div class="card-kicker">Форма — як в уроці 7</div><div class="txt">Поля <code>Field</code>, <code>validateLogin</code> і <code>touched</code> уже є. Пишемо лише <code>submit</code>.</div></div><div class="card"><div class="card-kicker">Де працює login()</div><div class="txt">У <code>AuthContext</code>: запит на сервер, токен у <code>localStorage</code>, <code>user</code> у стан. Тоді шапка сама покаже «Привіт, Олено!».</div></div></div>
+    <div class="body " style="grid-template-columns:1.1fr 1fr"><div class="stack"><div class="sub-title"><span class="orange-slash">/</span>Крок 1. AuthContext.jsx — login і logout</div><div class="code-win" data-file="client/src/auth/AuthContext.jsx — каркас"><pre class="code">  async function login(email, password) {
+    // ✏️ 1. const data = await request('/api/login', { method: 'POST', body: { email, password } })
+    // ✏️ 2. localStorage.setItem(KEY, data.token)
+    // ✏️ 3. setUser(data.user) і setToken(data.token)
+    throw new Error('✏️ Практика 3: допишіть login в AuthContext.jsx')
+  }
+
+  function logout() {
+    // ✏️ 4. localStorage.removeItem(KEY), setToken(null), setUser(null), setChecking(false)
+  }</pre></div><div class="hint sol"><span class="h-label">✅ Готові login і logout</span><div class="h-body block"><div class="code-win" data-file="AuthContext.jsx"><pre class="code">  async function login(email, password) {
+    const data = await request('/api/login', { method: 'POST', body: { email, password } })
+    localStorage.setItem(KEY, data.token) // 1. запамʼятати токен
+    setUser(data.user) // 2. хто увійшов
+    setToken(data.token) // 3. токен у стан
+  }
+
+  function logout() {
+    localStorage.removeItem(KEY)
+    setToken(null)
+    setUser(null)
+    setChecking(false)
+  }</pre></div></div></div><div class="sub-title"><span class="orange-slash">/</span>Крок 2. Login.jsx — submit</div><div class="hint sol"><span class="h-label">✅ Готовий submit</span><div class="h-body block"><div class="code-win" data-file="client/src/pages/Login.jsx"><pre class="code">  async function submit(e) {
+    e.preventDefault()
+    setTouched({ email: true, password: true })
+    if (Object.keys(errors).length) return
+    setSending(true)
+    try {
+      await login(form.email, form.password)
+      navigate(location.state?.from || '/profile', { replace: true }) // туди, куди хотіли
+    } catch (err) {
+      setServerError(err.message) // «Невірний email або пароль»
+    } finally {
+      setSending(false)
+    }
+  }</pre></div></div></div></div><div class="stack"><div class="steps"><div class="step"><div>Допишіть <code>login</code> і <code>logout</code> у <code>AuthContext.jsx</code>.</div></div><div class="step"><div>Допишіть <code>submit</code> у <code>pages/Login.jsx</code> — кроки ✏️ у коментарях.</div></div><div class="step"><div>Увійдіть з <strong>неправильним</strong> паролем — червона рамка «Невірний email або пароль».</div></div><div class="step"><div>Увійдіть правильно — опинитеся на <code>/profile</code>, у шапці «Привіт, Олена!».</div></div><div class="step"><div>F12 → <strong>Application</strong> → Local Storage: там <code>creator-token</code>.</div></div></div><div class="checkpoint"><b>✅ Перевірка:</b> помилка сервера видна у формі, після входу в шапці ваше імʼя, а після F5 ви досі увійшли.</div><img class="shot" src="/img/login-error.jpg" alt="Форма входу з помилкою сервера"><div class="hint"><span class="h-label">💡 Кнопка «Увійти» нічого не робить</span><span class="h-body">Немає <code>e.preventDefault()</code> або <code>login</code> не дописаний — в консолі (F12) буде «✏️ Практика 3».</span></div><div class="hint"><span class="h-label">💡 Помилка 500 або 504 у консолі</span><span class="h-body">Не запущено сервер (термінал 1) — Vite пересилає <code>/api</code> на <code>localhost:3001</code>.</span></div></div></div>
+    <ul class="shoot" data-shoot><li>Скрін форми з помилкою <strong>«Невірний email або пароль»</strong>.</li><li>Скрін після входу: шапка «Привіт, …» і <code>creator-token</code> у Local Storage.</li></ul>
+  </template>
+  <template id="lvl-l7">
+    <div class="body cols-3"><div class="card"><div class="card-kicker">ProtectedRoute: 3 варіанти</div><ul class="clean"><li><code>checking</code> — «Перевіряємо вхід…»</li><li>немає <code>user</code> → <code>&lt;Navigate to="/login" /&gt;</code></li><li>є <code>user</code> → показуємо сторінку</li></ul></div><div class="card"><div class="card-kicker">Повернути, куди хотіли</div><div class="txt"><code>state={{ from: location.pathname }}</code> запамʼятовує адресу. Після входу <code>Login</code> веде саме туди.</div></div><div class="card"><div class="card-kicker">Вийти</div><div class="txt"><code>logout()</code> прибирає токен і <code>user</code> — і закриті сторінки знову закриваються.</div></div></div>
+    <div class="body " style="grid-template-columns:1.1fr 1fr"><div class="stack"><div class="code-win" data-file="client/src/auth/ProtectedRoute.jsx — каркас"><pre class="code">// ✏️ ПРАКТИКА 4. Пускає на сторінку лише тих, хто увійшов.
+import { Navigate, useLocation } from 'react-router'
+import { useAuth } from './AuthContext'
+
+export default function ProtectedRoute({ children }) {
+  // ✏️ 1. const { user, checking } = useAuth() і const location = useLocation()
+  // ✏️ 2. checking → &lt;p className="muted"&gt;Перевіряємо вхід…&lt;/p&gt;
+  // ✏️ 3. немає user → &lt;Navigate to="/login" replace state={{ from: location.pathname }} /&gt;
+  return children // поки пускаємо всіх
+}</pre></div><div class="hint sol"><span class="h-label">✅ Готовий ProtectedRoute</span><div class="h-body block"><div class="code-win" data-file="ProtectedRoute.jsx"><pre class="code">// ✏️ ПРАКТИКА 4. Пускає на сторінку лише тих, хто увійшов.
+import { Navigate, useLocation } from 'react-router'
+import { useAuth } from './AuthContext'
+
+export default function ProtectedRoute({ children }) {
+  const { user, checking } = useAuth()
+  const location = useLocation()
+
+  if (checking) return &lt;p className="muted"&gt;Перевіряємо вхід…&lt;/p&gt;
+  if (!user) {
+    // запамʼятовуємо, куди хотіли, і ведемо на вхід
+    return &lt;Navigate to="/login" replace state={{ from: location.pathname }} /&gt;
+  }
+  return children
+}</pre></div></div></div><div class="code-win" data-file="client/src/App.jsx — загорніть дві сторінки"><pre class="code">&lt;Route path="/profile" element={&lt;ProtectedRoute&gt;&lt;Profile /&gt;&lt;/ProtectedRoute&gt;} /&gt;
+&lt;Route path="/secret" element={&lt;ProtectedRoute&gt;&lt;Secret /&gt;&lt;/ProtectedRoute&gt;} /&gt;</pre></div><div class="hint sol"><span class="h-label">✅ Кнопка «Вийти» в Profile.jsx</span><div class="h-body block"><div class="code-win" data-file="Profile.jsx"><pre class="code">function exit() {
+  logout()
+  navigate('/login')
+}</pre></div></div></div></div><div class="stack"><div class="steps"><div class="step"><div>Допишіть <code>ProtectedRoute.jsx</code>.</div></div><div class="step"><div>У <code>App.jsx</code> загорніть <code>Profile</code> і <code>Secret</code> у <code>&lt;ProtectedRoute&gt;</code>.</div></div><div class="step"><div>У <code>Profile.jsx</code> допишіть <code>exit</code>.</div></div><div class="step"><div>Вийдіть і відкрийте <strong>🔒 Секрет</strong> → вас переведе на вхід з написом «Щоб відкрити цю сторінку, увійдіть».</div></div><div class="step"><div>Увійдіть → ви знову на <strong>/secret</strong>, а не на профілі.</div></div><div class="step"><div>На <code>/profile</code> натисніть F5 — ви лишаєтесь. «Вийти» → профіль знову закритий.</div></div></div><div class="checkpoint"><b>✅ Перевірка:</b> без входу <code>/secret</code> і <code>/profile</code> ведуть на вхід, після входу повертають назад, F5 не викидає.</div><img class="shot" src="/img/secret.jpg" alt="Секретна сторінка після входу"><div class="hint"><span class="h-label">💡 Після F5 на мить кидає на /login</span><span class="h-body">Не обробили <code>checking</code>: поки сервер відповідає на <code>/api/me</code>, <code>user</code> ще <code>null</code>.</span></div><div class="hint"><span class="h-label">💡 Після входу завжди на /profile</span><span class="h-body">У <code>Navigate</code> немає <code>state={{ from: location.pathname }}</code>.</span></div></div></div>
+    <ul class="shoot" data-shoot><li>Скрін сторінки входу з написом «🔒 Щоб відкрити цю сторінку, увійдіть».</li><li>Скрін <strong>/secret</strong> або <strong>/profile</strong> після входу.</li></ul>
+  </template>
+  <template id="lvl-l8">
+    <div class="big-idea">Фінал: 6 питань про весь урок. Без помилок — <span class="highlight-gold">15 балів</span>.</div>
+    <div class="body cols-3"><div class="card"><div class="card-kicker">Сервер</div><ul class="clean"><li><code>bcrypt.compare</code> — перевірити пароль</li><li><code>jwt.sign</code> — видати токен</li><li><code>auth</code> + <code>jwt.verify</code> — пропустити або 401</li></ul></div><div class="card"><div class="card-kicker">React</div><ul class="clean"><li><code>AuthContext</code> — <code>user</code>, <code>login</code>, <code>logout</code></li><li><code>localStorage</code> — токен переживає F5</li><li><code>ProtectedRoute</code> — не пускає чужих</li></ul></div><div class="card"><div class="card-kicker">Безпека</div><ul class="clean"><li>Пароль — лише хеш</li><li>Без <code>passwordHash</code> у відповідях</li><li>Однакова помилка входу для email і пароля</li></ul></div></div>
+  </template>
+
+  <script src="/levels.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { LESSON, LEVELS, MAX, quizPoints } = window.CREATOR;
+    const KEY = 'creator-react8-student';
+    const TEACHER = location.pathname === '/tasks'; // усі завдання для адміна
+    const $ = (s, el = document) => el.querySelector(s);
+    const app = $('#app');
+
+    // ---------- тести ----------
+    const QUIZ = {
+"l2": [
+{
+"q": "Що сервер повертає після успішного входу?",
+"o": [
+"Пароль користувача",
+"Токен",
+"Хеш пароля",
+"Нічого, лише 200"
+],
+"ok": 1,
+"ex": "Токен — як браслет на фестивалі: далі показуємо його, а не пароль."
+},
+{
+"q": "Як клієнт показує токен серверу?",
+"o": [
+"В адресі: ?token=…",
+"Заголовок Authorization: Bearer …",
+"Сервер сам памʼятає",
+"Надсилає пароль ще раз"
+],
+"ok": 1,
+"ex": "Заголовок Authorization зі словом Bearer і токеном."
+},
+{
+"q": "Код <code>401</code> означає…",
+"o": [
+"Сторінку не знайдено",
+"Помилку сервера",
+"Не увійшов або токен недійсний",
+"Усе добре"
+],
+"ok": 2,
+"ex": "401 Unauthorized — «покажи дійсний токен»."
+},
+{
+"q": "Як сервер зберігає паролі?",
+"o": [
+"Відкритим текстом",
+"Усередині токена",
+"Як хеш (bcrypt)",
+"У localStorage"
+],
+"ok": 2,
+"ex": "Хеш не можна «розкрутити» назад у пароль."
+}
+],
+"l5": [
+{
+"q": "Навіщо <code>AuthContext</code>?",
+"o": [
+"Щоб стилізувати форму",
+"Щоб user, login і logout були в усіх компонентах",
+"Щоб замінити сервер",
+"Щоб зберігати паролі"
+],
+"ok": 1,
+"ex": "Один контекст — і шапка, і профіль, і ProtectedRoute знають, хто увійшов."
+},
+{
+"q": "Чому токен кладемо в <code>localStorage</code>?",
+"o": [
+"Щоб після F5 не входити знову",
+"Бо так найбезпечніше",
+"Бо інакше React не працює",
+"Щоб сервер його побачив"
+],
+"ok": 0,
+"ex": "Стан React зникає після F5, localStorage — ні."
+},
+{
+"q": "Що робить <code>ProtectedRoute</code>, якщо не увійшли?",
+"o": [
+"Показує 404",
+"Веде на /login",
+"Видаляє сторінку",
+"Нічого"
+],
+"ok": 1,
+"ex": "<Navigate to=\"/login\" replace /> — і користувач на сторінці входу."
+},
+{
+"q": "Що робить «Вийти»?",
+"o": [
+"Видаляє акаунт",
+"Прибирає токен і user",
+"Змінює пароль",
+"Зупиняє сервер"
+],
+"ok": 1,
+"ex": "Без токена закриті сторінки знову закриті."
+}
+],
+"l8": [
+{
+"q": "Що робить <code>jwt.sign</code>?",
+"o": [
+"Перевіряє токен",
+"Створює підписаний токен",
+"Хешує пароль",
+"Видаляє токен"
+],
+"ok": 1,
+"ex": "sign — підписати, тобто створити токен."
+},
+{
+"q": "Що робить <code>jwt.verify</code>?",
+"o": [
+"Перевіряє підпис і термін дії",
+"Створює токен",
+"Шифрує пароль",
+"Надсилає email"
+],
+"ok": 0,
+"ex": "Підробили або прострочили — verify кине помилку."
+},
+{
+"q": "Охоронець <code>auth</code> викликає <code>next()</code>, коли…",
+"o": [
+"токена немає",
+"токен дійсний",
+"пароль неправильний",
+"завжди"
+],
+"ok": 1,
+"ex": "next() — «пропустити далі», до обробника me."
+},
+{
+"q": "Чому «немає email» і «не той пароль» дають одну відповідь?",
+"o": [
+"Так коротше",
+"Щоб не підказувати, які email зареєстровані",
+"Так вимагає React",
+"Випадково"
+],
+"ok": 1,
+"ex": "Інакше можна перебором дізнатися чужі email."
+},
+{
+"q": "Навіщо <code>state={{ from: location.pathname }}</code> у <code>Navigate</code>?",
+"o": [
+"Щоб після входу повернути на потрібну сторінку",
+"Щоб зберегти пароль",
+"Щоб очистити форму",
+"Для стилів"
+],
+"ok": 0,
+"ex": "Login читає location.state.from і веде туди."
+},
+{
+"q": "Навіщо <code>checking</code> в <code>AuthContext</code>?",
+"o": [
+"Щоб не кидати на /login, поки сервер перевіряє токен",
+"Щоб перевірити email",
+"Для анімації",
+"Щоб рахувати входи"
+],
+"ok": 0,
+"ex": "Після F5 user зʼявляється не одразу — спершу відповідь /api/me."
+}
+]
+};
+
+    // ---------- стан ----------
+    const newId = () => 's-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6);
+    function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.id) return o; } catch (e) {} return { id: newId(), first: '', last: '' }; }
+    let S = load();
+    let ME = null;                // запис із сервера (рівні, бали)
+    let META = { focus: { on: false } };
+    let ONLINE = false;
+    let view = { name: 'start' };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+    const lvState = (id) => (ME && ME.lv && ME.lv[id]) || null;
+    const isDone = (id) => { const r = lvState(id); return !!r && r.st !== 'returned'; };
+    const unlocked = (i) => i === 0 || !!lvState(LEVELS[i - 1].id);
+
+    // ---------- мережа ----------
+    async function api(path, body) {
+      const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error(j.error || 'Помилка ' + r.status);
+      return j;
+    }
+    function setNet(ok) {
+      ONLINE = ok;
+      const n = $('#tb-net');
+      n.innerHTML = ok ? '<i>🟢</i><span>Адмін бачить прогрес</span>' : '<i>🟠</i><span>Немає зв’язку</span>';
+      n.classList.toggle('off', !ok);
+    }
+    let es = null;
+    function listen() {
+      if (es) es.close();
+      es = new EventSource('/api/stream?id=' + encodeURIComponent(S.id));
+      es.addEventListener('meta', (e) => { META = JSON.parse(e.data); setNet(true); applyFocus(); });
+      es.addEventListener('me', (e) => { setMe(JSON.parse(e.data)); setNet(true); });
+      es.onerror = () => setNet(false);
+      es.onopen = () => { setNet(true); flushQuiz(); lastPos = ''; report(); };
+    }
+    function setMe(m) {
+      const old = ME; ME = m;
+      if (old) notifyChanges(old, m);
+      head();
+      if (view.name === 'map') renderMap();
+      if (view.name === 'level') refreshTask();
+      if (view.name === 'final') renderFinal();
+    }
+    function notifyChanges(a, b) {
+      for (const l of LEVELS) {
+        const x = (a.lv || {})[l.id], y = (b.lv || {})[l.id];
+        if (!y || (x && x.st === y.st && x.pts === y.pts)) continue;
+        if (y.st === 'approved') toast(`✅ ${l.title}: зараховано +${y.pts}`);
+        if (y.st === 'returned') toast(`↩ ${l.title}: треба доробити`);
+      }
+      if ((b.bonus || 0) !== (a.bonus || 0)) toast((b.bonus > a.bonus ? '🎁 Бонус +' : 'Бонус ') + (b.bonus - a.bonus));
+    }
+    let wT = null;
+    let lastPos = '';
+    function where(level, phase) {
+      view.pos = { level, phase };
+      const k = level + '|' + phase; if (k === lastPos) return; lastPos = k;
+      clearTimeout(wT); wT = setTimeout(report, 200);
+    }
+    function report() { if (!ME || !view.pos) return; api('/api/where', { id: S.id, ...view.pos }).catch(() => {}); }
+
+    // тест, пройдений без звʼязку, надішлеться пізніше
+    function queueQuiz(level, mistakes) { S.quiz = S.quiz || {}; S.quiz[level] = mistakes; save(); flushQuiz(); }
+    function flushQuiz() {
+      if (!S.quiz || !ME) return;
+      for (const [level, mistakes] of Object.entries(S.quiz)) {
+        api('/api/quiz', { id: S.id, level, mistakes }).then((j) => { delete S.quiz[level]; save(); setMe(j.me); }).catch(() => {});
+      }
+    }
+
+    // ---------- шапка ----------
+    function head() {
+      $('#topbar').style.display = view.name === 'start' ? 'none' : '';
+      $('#tb-who').textContent = `👤 ${S.first || '—'} ${S.last || ''}`.trim();
+      const total = ME ? ME.total : 0;
+      $('#tb-score').textContent = `⭐ ${total} / ${MAX}`;
+      const done = LEVELS.filter((l) => isDone(l.id)).length;
+      $('#tb-bar').style.width = (done / LEVELS.length * 100) + '%';
+    }
+
+    // ---------- логотип ----------
+    const LOGO = (id) => `<svg class="mini-logo" viewBox="0 0 350 110" xmlns="http://www.w3.org/2000/svg" aria-label="Creator IT Academy">
+      <polygon points="34,12 45,12 20,76 9,76" fill="#f39200" />
+      <text x="48" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55" letter-spacing="-1">creat</text>
+      <g transform="translate(222, 49)"><clipPath id="${id}"><circle cx="0" cy="0" r="16.5" /></clipPath>
+        <g clip-path="url(#${id})"><rect x="-18" y="-18" width="36" height="18" fill="#0057b7" /><rect x="-18" y="0" width="36" height="18" fill="#ffd700" /></g></g>
+      <text x="244" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55">r</text>
+      <text x="33" y="102" fill="#9ca3af" font-family="Montserrat, sans-serif" font-weight="400" font-size="28" letter-spacing="1.5">IT Academy</text></svg>`;
+    const LOGO_BIG = `<svg width="300" height="107" viewBox="0 0 350 125" xmlns="http://www.w3.org/2000/svg" aria-label="Creator IT Academy" style="max-width:100%">
+      <rect width="350" height="125" rx="8" fill="#050505" />
+      <polygon points="34,12 45,12 20,76 9,76" fill="#f39200" />
+      <text x="48" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55" letter-spacing="-1">creat</text>
+      <g transform="translate(222, 49)"><clipPath id="ua-big"><circle cx="0" cy="0" r="16.5" /></clipPath>
+        <g clip-path="url(#ua-big)"><rect x="-18" y="-18" width="36" height="18" fill="#0057b7" /><rect x="-18" y="0" width="36" height="18" fill="#ffd700" /></g></g>
+      <text x="244" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55">r</text>
+      <text x="33" y="108" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="300" font-size="34" letter-spacing="1.5">IT Academy</text></svg>`;
+    $('.logo-slot').outerHTML = LOGO('ua-top').replace('<svg class="mini-logo"', '<svg class="mini-logo" data-go="map"');
+
+    // ---------- підсвітка коду ----------
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function highlight(src, term) {
+      const re = term
+        ? /(#[^\n]*)|\b(npm|npx|cd|node|install|run|dev)\b|((?<=\s)--?[\w-]*)/g
+        : /(\{\/\*[\s\S]*?\*\/\}|\/\/[^\n]*)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|(=>|<\/?[A-Za-z][\w.]*|<\/?>|\/?>)|\b(import|from|export|default|function|return|const|let|if|else|true|false|null|require|new|async|await|typeof|try|catch|finally|throw)\b|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()/g;
+      let out = '', last = 0, m;
+      while ((m = re.exec(src))) {
+        out += esc(src.slice(last, m.index));
+        const t = esc(m[0]);
+        if (term) out += m[1] ? `<span class="tok-c">${t}</span>` : m[2] ? `<span class="tok-k">${t}</span>` : `<span class="tok-n">${t}</span>`;
+        else { const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? (m[0] === '=>' ? 'k' : 't') : m[4] ? 'k' : m[5] ? 'n' : 'f'; out += `<span class="tok-${cls}">${t}</span>`; }
+        last = re.lastIndex;
+      }
+      return out + esc(src.slice(last));
+    }
+    function decorate(root) {
+      root.querySelectorAll('.code-win').forEach((win) => {
+        const pre = win.querySelector('pre.code'); const raw = pre.textContent;
+        pre.dataset.raw = raw; pre.innerHTML = highlight(raw, !!win.dataset.term);
+        const bar = document.createElement('div'); bar.className = 'code-bar';
+        bar.innerHTML = `<i></i><i></i><i></i><span>${esc(win.dataset.file || '')}</span><button class="copy-btn" type="button">Копіювати</button>`;
+        win.prepend(bar);
+      });
+    }
+
+    // ---------- екран 1: старт ----------
+    const ART = `<svg viewBox="0 0 440 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Форма входу і токен">
+      <rect x="40" y="40" width="300" height="300" rx="26" fill="#141519" stroke="rgba(245,158,11,.55)" stroke-width="2"/>
+      <text x="70" y="98" fill="#fff" font-family="Montserrat, sans-serif" font-weight="900" font-size="30">Вхід</text>
+      <text x="70" y="136" fill="#9ca3af" font-family="Montserrat, sans-serif" font-weight="700" font-size="13">EMAIL</text>
+      <rect x="70" y="146" width="240" height="38" rx="10" fill="#0d0f14" stroke="#374151" stroke-width="1.5"/>
+      <text x="84" y="171" fill="#e5e7eb" font-family="JetBrains Mono, monospace" font-size="14">olena@creator.ua</text>
+      <text x="70" y="212" fill="#9ca3af" font-family="Montserrat, sans-serif" font-weight="700" font-size="13">ПАРОЛЬ</text>
+      <rect x="70" y="222" width="240" height="38" rx="10" fill="#0d0f14" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="84" y="247" fill="#fbbf24" font-family="JetBrains Mono, monospace" font-size="18" letter-spacing="3">••••••••</text>
+      <rect x="70" y="280" width="240" height="40" rx="11" fill="#f59e0b"/>
+      <text x="190" y="306" fill="#111" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="16">Увійти</text>
+      <g transform="translate(330 70)"><circle r="54" fill="#0a0a0c" stroke="#61dafb" stroke-width="3"/>
+        <rect x="-22" y="-6" width="44" height="34" rx="7" fill="#61dafb"/><path d="M-13 -6 v-12 a13 13 0 0 1 26 0 v12" fill="none" stroke="#61dafb" stroke-width="6"/>
+        <circle cy="9" r="5" fill="#0a0a0c"/></g>
+      <g transform="translate(250 350)"><rect x="-10" y="-26" width="190" height="44" rx="22" fill="rgba(16,185,129,.16)" stroke="#10b981" stroke-width="2"/>
+        <text x="85" y="2" fill="#6ee7b7" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15">🎟 eyJhbGciOi…</text></g>
+    </svg>`;
+    function renderStart(msg) {
+      view = { name: 'start' }; head();
+      if (!document.getElementById('start-screen')) {
+        app.innerHTML = `<section class="screen title-grid" id="start-screen">
+          <div>
+            ${LOGO_BIG}
+            <div class="eyebrow">Курс ${esc(LESSON.course)} · Урок №${LESSON.num}</div>
+            <h1 class="hero-title"><span class="highlight-react">Вхід</span> і<br><span class="orange-slash">/</span><span class="highlight-gold">захищені сторінки</span></h1>
+            <p class="hero-subtitle">Сервер видає токен після входу, React памʼятає, хто увійшов, і не пускає чужих на закриті сторінки. Проходь рівні, надсилай скріни — і збирай бали.</p>
+            <div class="meta-badges">
+              <span class="pill">⏱ 120 хвилин</span>
+              <span class="pill">🧩 ${LEVELS.length} рівнів</span>
+              <span class="pill">⭐ ${MAX} балів</span>
+              <span class="pill">📸 скрін або фото етапу</span>
+            </div>
+            <div class="join">
+              <div class="two">
+                <div><label class="lbl" for="first">Ім’я</label><input class="inp" id="first" maxlength="30" autocomplete="given-name" placeholder="Олена"></div>
+                <div><label class="lbl" for="last">Прізвище</label><input class="inp" id="last" maxlength="30" autocomplete="family-name" placeholder="Коваль"></div>
+              </div>
+              <div class="form-msg" id="form-msg"></div>
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <button class="nav-btn primary big" id="go">Почати урок →</button>
+                <button class="linkish" id="other" hidden>Я інший учень</button>
+              </div>
+            </div>
+          </div>
+          <div class="title-artwork">${ART}</div>
+        </section>`;
+        $('#first').value = S.first || ''; $('#last').value = S.last || '';
+        ['#first', '#last'].forEach((q) => $(q).addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); }));
+        $('#go').addEventListener('click', join);
+        $('#other').addEventListener('click', () => {
+          if (!$('#other').dataset.armed) { $('#other').dataset.armed = 1; $('#other').textContent = 'Натисни ще раз — почати з нуля'; return; }
+          S = { id: newId(), first: '', last: '' }; ME = null; save(); listen(); app.innerHTML = ''; applyFocus(); renderStart();
+        });
+      }
+      $('#other').hidden = !ME;
+      $('#form-msg').textContent = msg || '';
+    }
+    async function join() {
+      const tidy = (v) => v.trim().replace(/\s+/g, ' ');
+      const first = tidy($('#first').value), last = tidy($('#last').value);
+      if (first.length < 2) return renderStart('Введи ім’я');
+      if (last.length < 2) return renderStart('Введи прізвище');
+      S.first = first; S.last = last; save();
+      const b = $('#go'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Підключаємося…';
+      try { const j = await api('/api/hello', { id: S.id, first, last }); ME = j.me; renderMap(); applyFocus(); }
+      catch (e) { b.disabled = false; b.textContent = 'Почати урок →'; renderStart(ONLINE ? e.message : 'Немає зв’язку з сервером. Перевір Wi-Fi і спробуй ще раз.'); }
+    }
+
+    // ---------- екран 2: карта ----------
+    function stateBadge(l, i) {
+      const r = lvState(l.id);
+      if (!r) return unlocked(i) ? '<span class="lv-state st-go">▶ Почати</span>' : '<span class="lv-state">🔒 Закрито</span>';
+      if (r.st === 'pending') return '<span class="lv-state st-pending">⏳ На перевірці</span>';
+      if (r.st === 'returned') return '<span class="lv-state st-ret">↩ Доробити</span>';
+      return `<span class="lv-state st-ok">✅ +${r.pts} ${l.type === 'quiz' && r.mist ? `· помилок: ${r.mist}` : ''}</span>`;
+    }
+    function nextIndex() { const i = LEVELS.findIndex((l, k) => unlocked(k) && !lvState(l.id)); return i; }
+    function renderMap() {
+      view = { name: 'map', pos: view.pos }; head(); where(null, 'map');
+      const nx = nextIndex();
+      const allDone = LEVELS.every((l) => lvState(l.id));
+      const ret = LEVELS.filter((l) => (lvState(l.id) || {}).st === 'returned');
+      app.innerHTML = `<section class="screen">
+        <div class="slide-header">
+          <div>
+            <div class="tag-row"><div class="slide-step-tag">React · Урок 8</div><div class="slide-step-tag pts">⭐ ${ME ? ME.total : 0} / ${MAX}</div>${ME && ME.bonus ? `<div class="slide-step-tag game">🎁 бонус ${ME.bonus > 0 ? '+' : ''}${ME.bonus}</div>` : ''}</div>
+            <h2 class="slide-title"><span class="orange-slash">/</span>Карта уроку</h2>
+          </div>
+          ${allDone ? '<button class="nav-btn primary big" data-go="final">🏁 Мій підсумок</button>' : nx >= 0 ? `<button class="nav-btn primary big" data-lvl="${nx}">${lvState(LEVELS[0].id) ? 'Продовжити' : 'Почати'}: рівень ${nx + 1} →</button>` : ''}
+        </div>
+        ${ret.length ? `<div class="status-box ret" style="margin-bottom:16px">↩ Адмін повернув на доопрацювання: <b>${ret.map((l) => esc(l.title)).join(', ')}</b>. Відкрий рівень, виправ і надішли ще раз.</div>` : ''}
+        <div class="map-grid">
+          ${LEVELS.map((l, i) => {
+            const r = lvState(l.id);
+            return `<button class="lv-card ${l.type} ${unlocked(i) ? '' : 'locked'} ${i === nx ? 'here' : ''}" data-lvl="${i}" ${unlocked(i) ? '' : 'disabled'}>
+              <div class="lv-num">РІВЕНЬ ${i + 1} · ${esc(l.tag).toUpperCase()} · ${l.points} Б</div>
+              <div class="lv-title">${l.icon} ${esc(l.title)}</div>
+              <div class="lv-kind">${l.type === 'quiz' ? '🧩 Тест — бали одразу' : '📸 Скрін або фото — бали ставить адмін'}</div>
+              ${r && r.st === 'returned' && r.comment ? `<div class="lv-comment">💬 ${esc(r.comment)}</div>` : ''}
+              ${stateBadge(l, i)}
+            </button>`;
+          }).join('')}
+        </div>
+      </section>`;
+    }
+
+    // ---------- екран 3: рівень ----------
+    function renderLevel(i) {
+      if (!unlocked(i)) return toast('Спершу пройди попередній рівень');
+      const L = LEVELS[i];
+      view = { name: 'level', i, pos: view.pos, files: [] }; head();
+      const tpl = document.getElementById('lvl-' + L.id).content.cloneNode(true);
+      const shoot = tpl.querySelector('[data-shoot]'); if (shoot) shoot.remove();
+      const tagCls = L.tag === 'Практика' ? 'solo' : L.tag === 'Разом' ? 'together' : L.tag === 'Фінал' ? 'game' : '';
+      app.innerHTML = `<section class="screen">
+        <div class="slide-header">
+          <div>
+            <div class="tag-row"><div class="slide-step-tag ${tagCls}">Рівень ${i + 1} із ${LEVELS.length} · ${esc(L.tag)}</div><div class="slide-step-tag pts">⭐ ${L.points} балів</div></div>
+            <h2 class="slide-title"><span class="orange-slash">/</span>${L.icon} ${esc(L.title)}</h2>
+          </div>
+          <button class="nav-btn ghost" data-go="map">← Карта уроку</button>
+        </div>
+        <div id="lvl-content"></div>
+        <div class="task ${L.type}" id="task"></div>
+        <div class="bottom-nav">
+          <button class="nav-btn" ${i ? `data-lvl="${i - 1}"` : 'data-go="map"'}>← ${i ? 'Попередній рівень' : 'Карта'}</button>
+          <button class="nav-btn primary" id="next-btn">${i < LEVELS.length - 1 ? 'Наступний рівень →' : '🏁 Підсумок'}</button>
+        </div>
+      </section>`;
+      const content = $('#lvl-content'); content.appendChild(tpl); decorate(content);
+      view.shoot = shoot ? shoot.outerHTML : '';
+      $('#next-btn').addEventListener('click', () => {
+        if (!lvState(L.id)) return toast(L.type === 'quiz' ? 'Спершу пройди тест унизу' : 'Спершу надішли скрін унизу');
+        if (i < LEVELS.length - 1) renderLevel(i + 1); else renderFinal();
+      });
+      buildTask();
+      window.scrollTo({ top: 0 });
+      where(i, 'read');
+      // учень дійшов до завдання — «виконує»
+      const task = $('#task');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting) && view.name === 'level' && view.i === i) { where(i, 'task'); io.disconnect(); } }, { threshold: .25 });
+        io.observe(task); view.io = io;
+      }
+    }
+    function refreshTask() { if (view.name === 'level') buildTask(true); }
+    function buildTask(soft) {
+      const L = LEVELS[view.i];
+      $('#next-btn').disabled = !lvState(L.id);
+      if (L.type === 'quiz') return buildQuiz(L, soft);
+      buildPhoto(L);
+    }
+
+    // --- тест ---
+    function buildQuiz(L, soft) {
+      const box = $('#task'); const r = lvState(L.id) || (S.quiz && S.quiz[L.id] != null ? { st: 'passed', pts: quizPoints(L.points, S.quiz[L.id]), mist: S.quiz[L.id], local: true } : null);
+      if (soft && box.dataset.built) { const st = box.querySelector('#quiz-status'); if (st) st.innerHTML = quizStatus(L, r); return; }
+      box.dataset.built = 1;
+      const qs = QUIZ[L.id];
+      box.innerHTML = `<h3>🧩 Тест рівня <span class="quiz-score" id="qscore">0 / ${qs.length}</span></h3>
+        <p class="sub">Обери правильну відповідь. Без помилок — ${L.points} балів, кожна помилка −2 (але не менше ${Math.ceil(L.points / 2)}). Зараховується перша спроба.</p>
+        <div id="quiz-status">${quizStatus(L, r)}</div>
+        <div class="quiz-grid">${qs.map((q, n) => `<div class="quiz-q" data-n="${n}"><div class="qq-n">${n + 1}</div><div class="qq-t">${q.q}</div>
+          <div class="qq-opts">${q.o.map((o, k) => `<button type="button" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="qq-ex">💡 ${esc(q.ex)}</div></div>`).join('')}</div>`;
+      let right = 0, mistakes = 0;
+      box.querySelectorAll('.quiz-q').forEach((qEl) => {
+        const q = qs[+qEl.dataset.n];
+        qEl.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+          if (qEl.classList.contains('done')) return;
+          where(view.i, 'task');
+          if (+b.dataset.k === q.ok) {
+            b.classList.add('ok'); qEl.classList.add('done'); right++;
+            $('#qscore').textContent = `${right} / ${qs.length}`;
+            if (right === qs.length) finishQuiz(L, mistakes);
+          } else if (!b.classList.contains('bad')) { b.classList.add('bad'); mistakes++; }
+        }));
+      });
+    }
+    function quizStatus(L, r) {
+      if (!r) return '';
+      return `<div class="status-box ok">✅ Тест зараховано: <b>+${r.pts} балів</b>${r.mist ? ` (помилок: ${r.mist})` : ' — без жодної помилки!'}${r.local ? ' · надішлеться, щойно зʼявиться звʼязок' : ''}. Можеш пройти ще раз для тренування — бали не зміняться.</div>`;
+    }
+    function finishQuiz(L, mistakes) {
+      if (lvState(L.id)) { toast('Тренування завершено 👍'); return; }
+      const pts = quizPoints(L.points, mistakes);
+      toast(`🎉 Тест пройдено: +${pts} балів`);
+      queueQuiz(L.id, mistakes);
+      $('#quiz-status').innerHTML = quizStatus(L, { pts, mist: mistakes, local: !ONLINE });
+      $('#next-btn').disabled = false;
+    }
+
+    // --- фото ---
+    function fileUrl(f) { return `/api/file?id=${encodeURIComponent(S.id)}&f=${encodeURIComponent(f)}`; }
+    function fmtTime(t) { const d = new Date(t); return d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); }
+    function buildPhoto(L) {
+      const box = $('#task'); const r = lvState(L.id);
+      const canSend = !r || r.st !== 'approved';
+      let status = '';
+      if (r && r.st === 'pending') status = `<div class="status-box pending">⏳ <b>Надіслано на перевірку</b> о ${fmtTime(r.at)}. Можеш іти далі — бали зʼявляться, щойно адмін перевірить. Якщо забув щось, додай ще фото.</div>`;
+      if (r && r.st === 'returned') status = `<div class="status-box ret">↩ <b>Адмін повернув на доопрацювання.</b>${r.comment ? `<br>💬 ${esc(r.comment)}` : ''}<br>Виправ і надішли новий скрін.</div>`;
+      if (r && r.st === 'approved') status = `<div class="status-box ok">✅ <b>Зараховано: +${r.pts} із ${L.points} балів.</b>${r.comment ? `<br>💬 ${esc(r.comment)}` : ''}</div>`;
+      const sent = r && r.files && r.files.length ? `<div class="card-kicker" style="margin-top:4px">Ти надіслав(ла)</div><div class="thumbs">${r.files.map((x) => `<div class="thumb"><img src="${fileUrl(x.f)}" alt="Надіслане фото" data-zoom="${fileUrl(x.f)}"><div class="tm">${fmtTime(x.t)}</div></div>`).join('')}</div>` : '';
+      box.innerHTML = `<h3>📸 Здай етап</h3>
+        <p class="sub">Надішли скрін або фото екрана з результатом. Адмін перевірить і поставить до <b style="color:#fde68a">${L.points} балів</b>.</p>
+        ${view.shoot}
+        ${status}
+        ${canSend ? `<div class="drop" id="drop">
+          <div class="big">🖼️</div>
+          <div class="t1">Перетягни сюди, натисни, щоб вибрати, або сфотографуй</div>
+          <div class="t2">На компʼютері: <span class="kbd">Win</span>+<span class="kbd">Shift</span>+<span class="kbd">S</span> (Mac: <span class="kbd">⌘</span>+<span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">4</span>) — виділи область, потім <span class="kbd">Ctrl</span>+<span class="kbd">V</span> тут.<br>На телефоні — відкриється камера або галерея. До 3 фото за раз.</div>
+        </div>
+        <div class="thumbs" id="new-thumbs"></div>
+        <textarea class="inp" id="note" maxlength="300" placeholder="Коментар для адміна (необовʼязково): що вийшло, що не вийшло"></textarea>
+        <div class="task-actions"><button class="nav-btn primary big" id="send" disabled>📤 Надіслати на перевірку</button><span class="txt" id="send-msg"></span></div>` : ''}
+        ${sent ? `<div style="margin-top:18px">${sent}</div>` : ''}`;
+      if (!canSend) return;
+      const drop = $('#drop');
+      drop.addEventListener('click', () => $('#file').click());
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+      drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); });
+      $('#send').addEventListener('click', () => sendPhotos(L));
+      drawNew();
+    }
+    function drawNew() {
+      const t = $('#new-thumbs'); if (!t) return;
+      t.innerHTML = view.files.map((d, k) => `<div class="thumb"><img src="${d}" alt="Нове фото" data-zoom="${d}"><button type="button" data-rm="${k}" title="Прибрати">✕</button></div>`).join('');
+      $('#send').disabled = !view.files.length;
+    }
+    async function addFiles(list) {
+      if (view.name !== 'level' || LEVELS[view.i].type !== 'photo' || !$('#drop')) return;
+      const imgs = Array.from(list || []).filter((f) => /^image\//.test(f.type));
+      if (!imgs.length) return toast('Це не зображення');
+      for (const f of imgs) {
+        if (view.files.length >= 3) { toast('Не більше 3 фото за раз'); break; }
+        try { view.files.push(await shrink(f)); } catch (e) { toast('Не вдалося відкрити фото'); }
+      }
+      where(view.i, 'task'); drawNew();
+    }
+    // зменшуємо фото до 1600 px і стискаємо в JPEG — швидко надсилається навіть із телефона
+    function shrink(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file); const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(); };
+        img.src = url;
+      });
+    }
+    async function sendPhotos(L) {
+      const b = $('#send'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Надсилаємо…';
+      try {
+        const j = await api('/api/upload', { id: S.id, level: L.id, images: view.files, note: $('#note').value });
+        view.files = []; ME = j.me; head(); buildTask(); toast('📤 Надіслано! Можна йти далі');
+      } catch (e) {
+        b.disabled = false; b.textContent = '📤 Надіслати на перевірку';
+        $('#send-msg').textContent = ONLINE ? '⚠️ ' + e.message : '⚠️ Немає звʼязку з сервером — спробуй ще раз за хвилину';
+      }
+    }
+    document.addEventListener('paste', (e) => {
+      const files = Array.from((e.clipboardData || {}).items || []).filter((it) => it.kind === 'file').map((it) => it.getAsFile()).filter(Boolean);
+      if (files.length && view.name === 'level') { e.preventDefault(); addFiles(files); }
+    });
+    $('#file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+
+    // ---------- екран 4: підсумок ----------
+    function renderFinal() {
+      view = { name: 'final', pos: view.pos }; head(); where(null, 'final');
+      const total = ME ? ME.total : 0;
+      const pend = LEVELS.filter((l) => (lvState(l.id) || {}).st === 'pending');
+      const missing = LEVELS.filter((l) => !lvState(l.id));
+      app.innerHTML = `<section class="screen">
+        <div class="slide-header">
+          <div><div class="tag-row"><div class="slide-step-tag game">Фінал · Kahoot!</div></div>
+          <h2 class="slide-title"><span class="orange-slash">/</span>Мій підсумок</h2></div>
+          <button class="nav-btn ghost" data-go="map">← Карта уроку</button>
+        </div>
+        <div class="body cols-3">
+          <div class="stage" style="text-align:center;display:flex;flex-direction:column;gap:10px;justify-content:center">
+            <div class="card-kicker">Бали за урок</div>
+            <div class="big-score"><span class="highlight-gold">${total}</span><span style="color:var(--text-dim);font-size:.45em"> / ${MAX}</span></div>
+            ${pend.length ? `<div class="txt">⏳ На перевірці ще ${pend.length} ${pend.length === 1 ? 'етап' : 'етапи'} — бали додадуться автоматично.</div>` : ''}
+            ${missing.length ? `<div class="txt" style="color:#fca5a5">Ще не здано: ${missing.map((l) => esc(l.title)).join(', ')}</div>` : ''}
+          </div>
+          <div class="card">
+            <div class="card-kicker">По рівнях</div>
+            ${LEVELS.map((l) => { const r = lvState(l.id); const s = !r ? '—' : r.st === 'pending' ? '⏳' : r.st === 'returned' ? '↩' : `${r.pts}`; return `<div class="res-row"><span>${l.icon} ${esc(l.title)}</span><b>${s} / ${l.points}</b></div>`; }).join('')}
+            ${ME && ME.bonus ? `<div class="res-row"><span>🎁 Бонус від адміна</span><b>${ME.bonus > 0 ? '+' : ''}${ME.bonus}</b></div>` : ''}
+          </div>
+          <div class="stage" style="align-items:center;text-align:center;display:flex;flex-direction:column;gap:10px;justify-content:center">
+            <svg viewBox="0 0 120 120" width="100" height="100"><rect x="10" y="10" width="46" height="46" rx="10" fill="#ef4444"/><rect x="64" y="10" width="46" height="46" rx="10" fill="#0057b7"/><rect x="10" y="64" width="46" height="46" rx="10" fill="#f59e0b"/><rect x="64" y="64" width="46" height="46" rx="10" fill="#10b981"/><polygon points="33,22 45,44 21,44" fill="#fff"/><polygon points="87,20 99,33 87,46 75,33" fill="#fff"/><circle cx="33" cy="87" r="12" fill="#fff"/><rect x="76" y="76" width="22" height="22" fill="#fff"/></svg>
+            <div class="card-title">Kahoot! «React · Урок 8»</div>
+            <div class="txt">Відкрий <strong>kahoot.it</strong> і введи PIN, який покаже викладач.</div>
+            <a class="nav-btn primary" href="https://kahoot.it" target="_blank" rel="noopener">▶ kahoot.it</a>
+          </div>
+        </div>
+        <div class="slide-header" style="margin-top:10px"><h2 class="slide-title" style="font-size:clamp(20px,2vw,30px)"><span class="orange-slash">/</span>Домашнє завдання</h2></div>
+        <div class="body cols-3">
+          <div class="card" style="border-color:rgba(159,234,249,.5)"><div class="card-kicker" style="color:var(--react)">1 · Змінити імʼя</div><ul class="clean">
+            <li>Сервер: <code>PATCH /api/me</code> з охоронцем <code>auth</code> — змінює <code>name</code></li><li>React: форма на сторінці профілю, після збереження шапка показує нове імʼя</li></ul></div>
+          <div class="card" style="border-color:rgba(16,185,129,.5)"><div class="card-kicker" style="color:#34d399">2 · Сесія завершилась</div><ul class="clean">
+            <li>Будь-яка відповідь <strong>401</strong> → <code>logout()</code> і перехід на <code>/login</code> з написом «Сесія завершилась»</li>
+            <li>Перевірте з <code>expiresIn: '1m'</code></li></ul></div>
+          <div class="card" style="border-color:rgba(245,158,11,.5)"><div class="card-kicker">3 · ⭐ Для охочих</div><ul class="clean">
+            <li>Чекбокс «Запамʼятати мене»: без нього токен у <code>sessionStorage</code></li>
+            <li>Або: у своєму магазині кошик і оформлення — лише після входу</li></ul></div>
+        </div>
+        <div class="body cols-2">
+          <div class="card"><div class="card-kicker">Сьогодні ми</div><ul class="clean">
+            <li>Перевірили пароль через <code>bcrypt.compare</code> і видали <strong>токен</strong> (<code>jwt.sign</code>)</li>
+            <li>Написали <strong>охоронця</strong> <code>auth</code> і захищений <code>GET /api/me</code></li>
+            <li>Зробили <strong>AuthContext</strong>: токен у <code>localStorage</code>, <code>user</code> для всього застосунку</li>
+            <li>Закрили сторінки через <strong>ProtectedRoute</strong> і повертаємо туди, куди хотіли</li></ul></div>
+          <div class="card"><div class="card-kicker">Корисні посилання</div><ul class="clean">
+            <li><a href="https://jwt.io" target="_blank" rel="noopener">jwt.io</a> — подивитися, що всередині токена</li>
+            <li><a href="https://reactrouter.com/api/components/Navigate" target="_blank" rel="noopener">React Router: Navigate</a> · <a href="https://react.dev/reference/react/useContext" target="_blank" rel="noopener">useContext</a></li>
+            <li><a href="https://developer.mozilla.org/uk/docs/Web/HTTP/Status/401" target="_blank" rel="noopener">HTTP 401</a> · <a href="https://www.npmjs.com/package/jsonwebtoken" target="_blank" rel="noopener">jsonwebtoken</a></li></ul></div>
+        </div>
+      </section>`;
+      window.scrollTo({ top: 0 });
+    }
+
+    // ---------- дрібниці ----------
+    function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok; }
+    }
+    document.addEventListener('click', async (e) => {
+      const go = e.target.closest('[data-go]');
+      if (go) { if (!ME) return; return go.dataset.go === 'final' ? renderFinal() : renderMap(); }
+      const lv = e.target.closest('[data-lvl]'); if (lv && !lv.disabled) return renderLevel(+lv.dataset.lvl);
+      const rm = e.target.closest('[data-rm]'); if (rm) { view.files.splice(+rm.dataset.rm, 1); return drawNew(); }
+      const z = e.target.closest('[data-zoom], img.shot');
+      if (z) { const lb = $('#lightbox'); lb.querySelector('img').src = z.dataset.zoom || z.src; lb.classList.add('open'); return; }
+      const cb = e.target.closest('.copy-btn');
+      if (cb) {
+        const win = cb.closest('.code-win'); let text = win.querySelector('pre.code').dataset.raw;
+        if (win.dataset.term) text = text.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#')).join('\n');
+        const ok = await copyText(text); cb.textContent = ok ? 'Скопійовано ✓' : 'Не вдалося'; setTimeout(() => (cb.textContent = 'Копіювати'), 1500); return;
+      }
+      const hint = e.target.closest('.hint'); if (hint) { hint.classList.add('open'); return; }
+      const st = e.target.closest('.step'); if (st) st.classList.toggle('done');
+    });
+    $('#lightbox').addEventListener('click', () => $('#lightbox').classList.remove('open'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#lightbox').classList.remove('open'); });
+    $('#tb-who').addEventListener('click', () => { if (TEACHER) return teacherToggle(); app.innerHTML = ''; renderStart(); });
+
+
+    // ---------- режим фокусу: поки викладач пояснює, сторінка заблокована ----------
+    let FOCUS_WAS = false, FOCUS_LEVEL = null, lastAway = null;
+    const locked = () => document.body.classList.contains('focus-lock');
+    function applyFocus() {
+      if (TEACHER) return;
+      const f = (META && META.focus) || {};
+      const on = !!f.on && !!ME;
+      document.body.classList.toggle('focus-lock', on);
+      if (on) {
+        const L = f.level != null ? LEVELS[f.level] : null;
+        $('#focus-topic').innerHTML = L ? `Зараз пояснюємо: <b>${L.icon} ${esc(L.title)}</b>` : 'Викладач пояснює тему';
+        $('#focus-msg').textContent = f.msg || ''; $('#focus-msg').hidden = !f.msg;
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        $('#lightbox').classList.remove('open');
+        FOCUS_LEVEL = f.level;
+      } else if (FOCUS_WAS) {
+        toast('✅ Можна працювати!');
+        const i = FOCUS_LEVEL;
+        if (i != null && unlocked(i) && !lvState(LEVELS[i].id) && !(view.name === 'level' && view.i === i)) renderLevel(i);
+      }
+      FOCUS_WAS = on;
+      attn();
+    }
+    // адмін бачить, хто під час фокусу перемкнувся на іншу вкладку чи програму
+    function attn() {
+      if (TEACHER || !ME) return;
+      const away = locked() && (document.hidden || !document.hasFocus());
+      if (away === lastAway) return;
+      lastAway = away;
+      api('/api/attn', { id: S.id, away }).catch(() => { lastAway = null; });
+    }
+    document.addEventListener('visibilitychange', attn);
+    window.addEventListener('blur', attn);
+    window.addEventListener('focus', attn);
+    ['keydown', 'paste', 'copy', 'contextmenu'].forEach((ev) => document.addEventListener(ev, (e) => {
+      if (locked()) { e.preventDefault(); e.stopPropagation(); }
+    }, true));
+
+    // ---------- режим викладача (/tasks): усі завдання, відповіді, фокус ----------
+    let TPIN = '', TSTU = {}, TI = 0, THIDE = false;
+    async function tapi(path, body) {
+      const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': TPIN }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw Object.assign(new Error(j.error || 'Помилка ' + r.status), { code: r.status });
+      return j;
+    }
+    async function teacherInit() {
+      document.body.classList.add('teacher');
+      document.title = 'Усі завдання — React, урок 8 | Creator IT Academy';
+      TPIN = localStorage.getItem('creator-admin-pin') || '';
+      if (!TPIN) return teacherLogin('');
+      try { await tapi('/api/admin/students'); teacherStart(); }
+      catch (e) { teacherLogin(e.code === 401 ? 'Невірний PIN' : 'Немає звʼязку з сервером'); }
+    }
+    function teacherLogin(msg) {
+      $('#topbar').style.display = 'none';
+      app.innerHTML = `<section class="screen"><div class="join" style="margin:10vh auto 0">${LOGO_BIG}
+        <h2 class="slide-title"><span class="orange-slash">/</span>Усі завдання уроку</h2>
+        <label class="lbl" for="tpin">PIN адміна</label>
+        <input class="inp" id="tpin" type="password" inputmode="numeric" style="letter-spacing:.3em;text-align:center;font-family:var(--mono)">
+        <div class="form-msg">${esc(msg || '')}</div>
+        <button class="nav-btn primary big" id="tgo">Відкрити →</button></div></section>`;
+      const go = async () => {
+        TPIN = $('#tpin').value.trim();
+        try { await tapi('/api/admin/students'); localStorage.setItem('creator-admin-pin', TPIN); teacherStart(); }
+        catch (e) { teacherLogin(e.code === 401 ? 'Невірний PIN' : 'Немає звʼязку з сервером'); }
+      };
+      $('#tgo').onclick = go; $('#tpin').addEventListener('keydown', (e) => e.key === 'Enter' && go()); $('#tpin').focus();
+    }
+    function teacherStart() {
+      $('#topbar').style.display = '';
+      $('#tb-score').style.display = 'none'; $('.tb-progress').style.visibility = 'hidden';
+      $('#tb-net').innerHTML = '<i>📋</i><span>Режим викладача</span>';
+      const m = /l(\d+)/.exec(location.hash); const h = m ? +m[1] : 1;
+      TI = h >= 1 && h <= LEVELS.length ? h - 1 : 0;
+      const es = new EventSource('/api/admin/stream?pin=' + encodeURIComponent(TPIN));
+      es.addEventListener('all', (e) => { TSTU = {}; JSON.parse(e.data).forEach((x) => (TSTU[x.id] = x)); tNav(); tFocus(); });
+      es.addEventListener('student', (e) => { const x = JSON.parse(e.data); TSTU[x.id] = x; tNav(); tFocus(); });
+      es.addEventListener('remove', (e) => { delete TSTU[JSON.parse(e.data).id]; tNav(); tFocus(); });
+      es.addEventListener('meta', (e) => { META = JSON.parse(e.data); tFocus(); });
+      es.onerror = () => { $('#tb-net').classList.add('off'); };
+      es.onopen = () => { $('#tb-net').classList.remove('off'); };
+      teacherToggle(false);
+    }
+    function teacherToggle(flip = true) {
+      if (flip) THIDE = !THIDE;
+      document.body.classList.toggle('t-hide', THIDE);
+      $('#tb-who').textContent = THIDE ? '🙈 Відповіді сховано' : '👁 Відповіді видно';
+      $('#tb-who').title = 'Сховати або показати відповіді (клавіша A) — зручно, коли показуєте екран учням';
+      renderTeacher();
+    }
+    const tOnline = () => Object.values(TSTU).filter((x) => x.online);
+    function tNav() {
+      const nav = $('#t-nav'); if (!nav) return;
+      const on = tOnline();
+      nav.innerHTML = '<div class="t-h">Рівні уроку</div>' + LEVELS.map((l, i) => {
+        const here = on.filter((x) => x.pos && x.pos.level === i).length;
+        const q = Object.values(TSTU).filter((x) => ((x.lv || {})[l.id] || {}).st === 'pending').length;
+        return `<button class="${i === TI ? 'on' : ''}" data-tl="${i}" title="${esc(l.title)}"><span class="ic">${l.icon}</span><span>${i + 1}. ${esc(l.title)}</span><span>${here ? `<span class="cnt" title="Учнів зараз на рівні">${here}</span>` : ''}${q ? ` <span class="cnt q" title="Скрінів на перевірці">⏳${q}</span>` : ''}</span></button>`;
+      }).join('') + `<div class="t-foot">🟢 Онлайн: ${on.length} із ${Object.keys(TSTU).length}<br><span class="t-keys">← → рівні · A відповіді</span><br><a href="/admin" target="_blank" rel="noopener">Панель адміна →</a></div>`;
+    }
+    function tFocus() {
+      const box = $('#t-focus'); if (!box) return;
+      const f = (META && META.focus) || {};
+      const on = tOnline();
+      const away = on.filter((x) => x.away);
+      box.classList.toggle('on', !!f.on);
+      const L = f.on && f.level != null ? LEVELS[f.level] : null;
+      box.innerHTML = f.on
+        ? `<span class="st">🎯 Фокус увімкнено${L ? `: ${L.icon} ${esc(L.title)}` : ''}</span>
+           <span class="sub2">👀 дивляться ${on.length - away.length} із ${on.length}${away.length ? ` · <span class="t-away">🙈 ${away.map((x) => esc(x.name)).join(', ')}</span>` : ''}</span>
+           <span class="grow" style="flex:1"></span><button class="nav-btn primary" data-tf="off">▶ Відпустити учнів</button>`
+        : `<span class="st">🎯 Фокус вимкнено</span><span class="sub2">Учні працюють самі</span><span class="grow" style="flex:1"></span>
+           <button class="nav-btn primary" data-tf="on">🎯 Пояснюю цей рівень — заблокувати учнів</button>`;
+    }
+    async function tSetFocus(on) {
+      try { META = await tapi('/api/admin/focus', on ? { on: true, level: TI } : { on: false }); tFocus(); toast(on ? '🎯 Учні дивляться на ваш екран' : '▶ Учні знову працюють'); }
+      catch (e) { toast('⚠️ ' + e.message); }
+    }
+    function renderTeacher() {
+      const L = LEVELS[TI];
+      if (location.hash !== '#l' + (TI + 1)) history.replaceState(null, '', '#l' + (TI + 1));
+      const tagCls = L.tag === 'Практика' ? 'solo' : L.tag === 'Разом' ? 'together' : L.tag === 'Фінал' ? 'game' : '';
+      app.innerHTML = `<section class="screen t-layout">
+        <aside class="t-nav" id="t-nav"></aside>
+        <div>
+          <div class="t-focus" id="t-focus"></div>
+          <div class="slide-header">
+            <div>
+              <div class="tag-row"><div class="slide-step-tag ${tagCls}">Рівень ${TI + 1} із ${LEVELS.length} · ${esc(L.tag)}</div><div class="slide-step-tag pts">⭐ ${L.points} балів</div><div class="slide-step-tag">${L.type === 'quiz' ? '🧩 тест' : '📸 скрін'}</div></div>
+              <h2 class="slide-title"><span class="orange-slash">/</span>${L.icon} ${esc(L.title)}</h2>
+            </div>
+            <div style="display:flex;gap:8px"><button class="nav-btn" data-tl="${TI - 1}" ${TI ? '' : 'disabled'}>←</button><button class="nav-btn" data-tl="${TI + 1}" ${TI < LEVELS.length - 1 ? '' : 'disabled'}>→</button></div>
+          </div>
+          <div id="lvl-content"></div>
+          <div class="task ${L.type}" id="task"></div>
+        </div>
+      </section>`;
+      const tpl = document.getElementById('lvl-' + L.id).content.cloneNode(true);
+      const shoot = tpl.querySelector('[data-shoot]'); if (shoot) shoot.remove();
+      const content = $('#lvl-content'); content.appendChild(tpl); decorate(content);
+      if (!THIDE) content.querySelectorAll('.hint').forEach((h) => h.classList.add('open'));
+      const box = $('#task');
+      if (L.type === 'quiz') {
+        const qs = QUIZ[L.id];
+        box.innerHTML = `<h3>🧩 Тест рівня · ${qs.length} питань</h3><p class="sub">Учні бачать ці питання під теорією. Правильні відповіді підсвічено${THIDE ? ' (зараз сховано — клавіша A)' : ''}.</p>
+          <div class="quiz-grid t-quiz">${qs.map((q, n) => `<div class="quiz-q done"><div class="qq-n">${n + 1}</div><div class="qq-t">${q.q}</div>
+          <div class="qq-opts">${q.o.map((o, k) => `<button type="button" class="${k === q.ok ? 'ok' : ''}" tabindex="-1">${esc(o)}</button>`).join('')}</div><div class="qq-ex">💡 ${esc(q.ex)}</div></div>`).join('')}</div>`;
+      } else {
+        box.innerHTML = `<h3>📸 Що учень здає</h3><p class="sub">Скрін або фото результату. Бали (до ${L.points}) ставите в панелі адміна.</p>${shoot ? shoot.outerHTML : ''}`;
+      }
+      tNav(); tFocus();
+      window.scrollTo({ top: 0 });
+    }
+    document.addEventListener('click', (e) => {
+      if (!TEACHER) return;
+      const t = e.target.closest('[data-tl]'); if (t && !t.disabled) { TI = +t.dataset.tl; renderTeacher(); return; }
+      const f = e.target.closest('[data-tf]'); if (f) tSetFocus(f.dataset.tf === 'on');
+    });
+    window.addEventListener('hashchange', () => {
+      if (!TEACHER || !$('#t-nav')) return;
+      const m = /l(\d+)/.exec(location.hash); const i = m ? +m[1] - 1 : 0;
+      if (i >= 0 && i < LEVELS.length && i !== TI) { TI = i; renderTeacher(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!TEACHER || !$('#t-nav') || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
+      if (e.key === 'ArrowRight' && TI < LEVELS.length - 1) { TI++; renderTeacher(); }
+      if (e.key === 'ArrowLeft' && TI > 0) { TI--; renderTeacher(); }
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') teacherToggle();
+    });
+
+    // ---------- запуск ----------
+    (async function init() {
+      if (TEACHER) return teacherInit();
+      try { META = await api('/api/ping'); setNet(true); } catch (e) { setNet(false); }
+      listen();
+      if (S.first && S.last) {
+        try { ME = (await api('/api/me?id=' + encodeURIComponent(S.id))).me; }
+        catch (e) { try { ME = (await api('/api/hello', { id: S.id, first: S.first, last: S.last })).me; } catch (_) {} }
+      }
+      if (ME) { flushQuiz(); renderMap(); } else renderStart();
+      applyFocus();
+    })();
+    setInterval(() => { if (!TEACHER && ME && view.pos) report(); }, 45000); // «онлайн» для адміна
+  })();
+  </script>
+</body>
+</html>
